@@ -26,3 +26,16 @@ Regional style reuse: Indian mythology and folklore may reuse the Nala and Damay
 - The story text is original paraphrase, not verbatim copyrighted translation.
 - This package is editorial/production-ready JSON, not proof that the visual assets were produced or that all fact checks passed.
 - The current Ragnarök repo does not natively support all added scene fields and requires the adapter described above.
+
+## Mandatory independent gate reviewers (every episode)
+
+After rendering and automated visual/audio checks, the orchestrator must spawn two separate read-only sub-agents:
+
+- `camera_pacing_agent`: inspect the actual encoded MP4 and timeline across every scene; check opening motion, full-scene steadiness, speed changes, transitions, and cross-scene consistency. Write `camera_pacing_review.json` with video/timeline/commit hashes, per-scene measured speeds, timestamps or frame references, findings, and PASS/FAIL.
+- `overall_gate_compliance_agent`: inspect the source, current rendered output, every enabled gate report, licensing evidence, and current repository state. Independently verify rather than echoing PASS labels. Write `gate_compliance_review.json` with matching source/script/video/commit/worktree hashes and a PASS/FAIL plus evidence for every required gate domain. Do not edit production artifacts.
+
+Run `python -m batch_01.batch_runner --episode N --stage qa`, then spawn both agents before upload. After their reports PASS, upload and run `python -m batch_01.batch_runner --episode N --stage deliver --drive-url URL --drive-name NAME --drive-sha256 SHA256`. Missing reports, stale hashes, any non-PASS domain, missing evidence, or a report that does not cover every scene/gate blocks delivery. The Python delivery validator enforces the report schema and hash bindings; the orchestrator is responsible for spawning the independent agents.
+
+Character-intro review is episode-dynamic: inspect all names from the current story, classify the names and false-positive candidates in `entity_resolution_review.entities`, and give every character a short role intro. The runner uses only this episode-reviewed data. No fixed character-name intro lexicon may satisfy the gate.
+
+Music must include a free-use license source and an episode-level `audio.culture_period_fit` record naming the culture, period/era, sound palette, and fit rationale. Vibe-based selection is allowed; claims of historical authenticity require source evidence.

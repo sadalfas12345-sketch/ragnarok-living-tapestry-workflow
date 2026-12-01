@@ -4,11 +4,24 @@
   "lifecycle_monitoring": {
     "enabled": true,
     "continue_until_terminal": true,
-    "terminal_states": ["complete", "stopped", "blocked"],
+    "terminal_states": [
+      "complete",
+      "stopped",
+      "blocked"
+    ],
     "stop_only_on_explicit_interrupt_or_block": true,
     "do_not_stop_on_turn_boundary": true,
     "heartbeat_interval_seconds": 60,
-    "required_phases": ["narration", "timeline", "scene_render", "scene_merge", "caption_encode", "audio_mux", "qa", "delivery"],
+    "required_phases": [
+      "narration",
+      "timeline",
+      "scene_render",
+      "scene_merge",
+      "caption_encode",
+      "audio_mux",
+      "qa",
+      "delivery"
+    ],
     "require_active_child_process_check": true,
     "require_output_growth_check_during_encode": true,
     "forbid_completion_report_while_process_active": true,
@@ -69,7 +82,16 @@
     "require_smooth_continuous_path": true,
     "forbid_shake": true,
     "forbid_hard_crop_changes": true,
-    "forbid_arbitrary_hold_timers": true
+    "forbid_arbitrary_hold_timers": true,
+    "require_steady_scene_pacing": true,
+    "min_first_segment_rate_fraction_of_scene_mean": 0.55,
+    "max_adjacent_segment_rate_ratio": 1.75,
+    "max_scene_mean_rate_ratio_across_episode": 1.65,
+    "max_scene_speed_variation_fraction": 0.35,
+    "zero_tolerance_for_static_opening_or_abrupt_crop_jump": true,
+    "zero_tolerance_for_camera_pacing_failure": true,
+    "pacing_report_file": "camera_pacing_review.json",
+    "pacing_reviewer_role": "camera_pacing_agent"
   },
   "scenes": {
     "required_visual_beats": 3,
@@ -81,20 +103,103 @@
       "hard_gate": true,
       "minimum_concrete_terms_per_caption": 3,
       "minimum_caption_words": 10,
-      "forbidden_generic_patterns": ["something happened", "things changed", "people suffered", "a hero appeared", "the story continued"],
-      "forbidden_vague_phrases": ["the story did not end there", "reading the danger", "one of their own", "the tricks", "do the same", "in some way", "somehow", "something like", "things like"],
-      "forbidden_encoding_markers": ["�", "Ã", "â€"],
+      "forbidden_generic_patterns": [
+        "something happened",
+        "things changed",
+        "people suffered",
+        "a hero appeared",
+        "the story continued"
+      ],
+      "forbidden_vague_phrases": [
+        "the story did not end there",
+        "reading the danger",
+        "one of their own",
+        "the tricks",
+        "do the same",
+        "in some way",
+        "somehow",
+        "something like",
+        "things like"
+      ],
+      "forbidden_encoding_markers": [
+        "�",
+        "Ã",
+        "â€"
+      ],
       "require_story_anchor": true,
       "failure_message": "each scene script must communicate concrete story-specific entities, setting, actions, or consequences; generic filler is forbidden"
     },
     "audience_emotion_gate": {
       "enabled": true,
       "hard_gate": true,
-      "required_fields": ["intended_emotion", "visual_evidence", "emotional_turn"],
+      "required_fields": [
+        "intended_emotion",
+        "visual_evidence",
+        "emotional_turn"
+      ],
       "require_emotion_specific_to_scene": true,
       "require_visual_evidence_for_emotion": true,
-      "primal_emotion_terms": ["awe", "acceptance", "anger", "compassion", "curiosity", "despair", "desperation", "disgust", "doubt", "dread", "empathy", "exhaustion", "exhilaration", "fear", "grief", "helplessness", "hope", "horror", "humility", "joy", "kinship", "longing", "love", "loss", "relief", "remorse", "reverence", "sadness", "shock", "shame", "sorrow", "suspense", "tenderness", "tension", "trust", "triumph", "unease", "wonder", "devastation", "determination", "recognition", "fragility", "terror", "intimacy", "reprieve", "endurance", "courage"],
-      "forbidden_editorial_emotion_terms": ["awareness", "corrective perspective", "historical significance", "moral seriousness", "importance", "context", "continuity", "editorial", "historical framing", "perspective"],
+      "primal_emotion_terms": [
+        "awe",
+        "acceptance",
+        "anger",
+        "compassion",
+        "curiosity",
+        "despair",
+        "desperation",
+        "disgust",
+        "doubt",
+        "dread",
+        "empathy",
+        "exhaustion",
+        "exhilaration",
+        "fear",
+        "grief",
+        "helplessness",
+        "hope",
+        "horror",
+        "humility",
+        "joy",
+        "kinship",
+        "longing",
+        "love",
+        "loss",
+        "relief",
+        "remorse",
+        "reverence",
+        "sadness",
+        "shock",
+        "shame",
+        "sorrow",
+        "suspense",
+        "tenderness",
+        "tension",
+        "trust",
+        "triumph",
+        "unease",
+        "wonder",
+        "devastation",
+        "determination",
+        "recognition",
+        "fragility",
+        "terror",
+        "intimacy",
+        "reprieve",
+        "endurance",
+        "courage"
+      ],
+      "forbidden_editorial_emotion_terms": [
+        "awareness",
+        "corrective perspective",
+        "historical significance",
+        "moral seriousness",
+        "importance",
+        "context",
+        "continuity",
+        "editorial",
+        "historical framing",
+        "perspective"
+      ],
       "failure_message": "each scene must state what the audience should feel, what visible details create that feeling, and how the emotion changes across the scene"
     }
   },
@@ -103,16 +208,36 @@
       {
         "id": "byzantine_ottoman_eastern_mediterranean",
         "enabled": true,
-        "trigger_terms": ["byzantine", "ottoman", "constantinople", "eastern mediterranean", "1453"],
+        "trigger_terms": [
+          "byzantine",
+          "ottoman",
+          "constantinople",
+          "eastern mediterranean",
+          "1453"
+        ],
         "style_direction": "Byzantine civic mosaic meets Ottoman miniature panorama, gold tesserae, cobalt walls",
-        "required_style_terms": ["byzantine civic mosaic", "ottoman miniature panorama", "gold tesserae", "cobalt walls"],
+        "required_style_terms": [
+          "byzantine civic mosaic",
+          "ottoman miniature panorama",
+          "gold tesserae",
+          "cobalt walls"
+        ],
         "preserve_explicit_source_style": false,
         "failure_message": "Byzantine/Ottoman eastern-Mediterranean stories must use the Constantinople visual language unless this policy is explicitly revised"
       },
       {
         "id": "indian_myth_folklore_style_reuse",
         "enabled": true,
-        "trigger_terms": ["indian mythology", "indian folklore", "ancient india", "mahabharata", "ramayana", "nala", "damayanti", "savitri"],
+        "trigger_terms": [
+          "indian mythology",
+          "indian folklore",
+          "ancient india",
+          "mahabharata",
+          "ramayana",
+          "nala",
+          "damayanti",
+          "savitri"
+        ],
         "approved_reuse_direction": "Rajput miniature illuminated folio, forest greens, pink sandstone palaces, golden patterns",
         "mode": "approved_reuse_not_mandatory",
         "historical_rule": "For historically grounded Indian stories, derive the visual medium, clothing, architecture, weapons, palette, and inscriptions from the documented culture and period; do not inherit the Rajput miniature direction automatically."
@@ -132,10 +257,25 @@
       "enabled": true,
       "hard_gate": true,
       "forbidden_terms": [
-        "jesus", "christ", "mary", "virgin mary", "saint", "saints",
-        "devotional icon", "religious icon", "religious medallion",
-        "saint portrait", "holy family", "allah", "muhammad", "prophet muhammad",
-        "buddha statue", "hindu deity", "ganesha", "shiva", "krishna"
+        "jesus",
+        "christ",
+        "mary",
+        "virgin mary",
+        "saint",
+        "saints",
+        "devotional icon",
+        "religious icon",
+        "religious medallion",
+        "saint portrait",
+        "holy family",
+        "allah",
+        "muhammad",
+        "prophet muhammad",
+        "buddha statue",
+        "hindu deity",
+        "ganesha",
+        "shiva",
+        "krishna"
       ],
       "failure_message": "major-religion figures and devotional portraits or medallions are forbidden; standalone symbols, architecture, and minor cultural motifs are allowed"
     },
@@ -143,9 +283,23 @@
       "enabled": true,
       "minimum_episode_number": 1,
       "trigger_terms": [
-        "arthurian", "medieval europe", "medieval britain", "british", "welsh", "irish",
-        "anglo-saxon", "saxon", "frankish", "german", "holy roman empire", "norse",
-        "viking", "celtic", "slavic", "french", "english"
+        "arthurian",
+        "medieval europe",
+        "medieval britain",
+        "british",
+        "welsh",
+        "irish",
+        "anglo-saxon",
+        "saxon",
+        "frankish",
+        "german",
+        "holy roman empire",
+        "norse",
+        "viking",
+        "celtic",
+        "slavic",
+        "french",
+        "english"
       ],
       "allowed_style_families": [
         "illuminated manuscript",
@@ -161,27 +315,78 @@
       ],
       "style_direction_note": "Select one culturally and historically appropriate family from the allowed list. Woodcut and block-print styles are not allowed.",
       "required_terms": [
-        "pre-raphaelite", "medieval realism", "psychological depth", "natural human faces",
-        "historically informed fabrics", "weathered stone architecture", "atmospheric light",
-        "muted crimson", "forest green", "aged bronze", "tragic grandeur",
-        "complex multi-figure composition", "painterly brushwork", "noble but imperfect",
-        "avoid excessive gilding", "glossy fantasy", "plastic faces", "decorative clutter"
+        "pre-raphaelite",
+        "medieval realism",
+        "psychological depth",
+        "natural human faces",
+        "historically informed fabrics",
+        "weathered stone architecture",
+        "atmospheric light",
+        "muted crimson",
+        "forest green",
+        "aged bronze",
+        "tragic grandeur",
+        "complex multi-figure composition",
+        "painterly brushwork",
+        "noble but imperfect",
+        "avoid excessive gilding",
+        "glossy fantasy",
+        "plastic faces",
+        "decorative clutter"
       ],
       "fail_on_missing_direction": true,
       "fail_on_unapproved_style_family": true
     },
-    "forbidden_style_terms": ["cartoon", "cartoony", "comic-book", "glossy 3d", "glossy fantasy poster", "generic stock illustration", "chibi", "kawaii", "toy-like", "plastic faces", "rubber anatomy"],
+    "forbidden_style_terms": [
+      "cartoon",
+      "cartoony",
+      "comic-book",
+      "glossy 3d",
+      "glossy fantasy poster",
+      "generic stock illustration",
+      "chibi",
+      "kawaii",
+      "toy-like",
+      "plastic faces",
+      "rubber anatomy"
+    ],
     "anti_cartoon_gate": {
       "enabled": true,
       "hard_gate": true,
-      "required_realism_terms_any": ["painterly", "oil painting", "fresco", "relief", "mosaic", "tapestry", "engraving", "woodblock", "manuscript", "tempera", "carving", "museum-quality", "restrained realism", "greek tragic stage painting"],
-      "required_negative_terms": ["no cartoon", "no cartoony", "no comic-book", "no glossy fantasy", "no plastic faces", "no toy-like characters"],
+      "required_realism_terms_any": [
+        "painterly",
+        "oil painting",
+        "fresco",
+        "relief",
+        "mosaic",
+        "tapestry",
+        "engraving",
+        "woodblock",
+        "manuscript",
+        "tempera",
+        "carving",
+        "museum-quality",
+        "restrained realism",
+        "greek tragic stage painting"
+      ],
+      "required_negative_terms": [
+        "no cartoon",
+        "no cartoony",
+        "no comic-book",
+        "no glossy fantasy",
+        "no plastic faces",
+        "no toy-like characters"
+      ],
       "failure_message": "art direction must specify a culturally grounded fine-art medium and explicitly reject cartoon or toy-like rendering"
     }
   },
   "scene_contrast": {
     "enabled": true,
-    "sample_fractions": [0.08, 0.50, 0.92],
+    "sample_fractions": [
+      0.08,
+      0.5,
+      0.92
+    ],
     "minimum_pair_mean_abs_diff": 4.0,
     "minimum_distinct_samples": 2,
     "failure_message": "adjacent scenes are visually too similar; regenerate the deficient scene with a distinct narrative composition"
@@ -190,7 +395,12 @@
     "enabled": true,
     "reviewer": "line_artifact_agent",
     "scope": "visible intra-scene vertical joins and panorama seams only",
-    "sample_fractions": [0.2, 0.5, 0.8, 0.95],
+    "sample_fractions": [
+      0.2,
+      0.5,
+      0.8,
+      0.95
+    ],
     "sample_interval_seconds": 0.5,
     "max_mean_edge": 70.0,
     "min_continuity": 0.82,
@@ -202,30 +412,108 @@
     "required_after_what_if": true,
     "must_be_derived_from_civilization": true,
     "dedupe_repeated_terms": true,
-    "dedupe_terms": ["mythology", "legend", "tradition", "folklore", "historical account", "epic"],
+    "dedupe_terms": [
+      "mythology",
+      "legend",
+      "tradition",
+      "folklore",
+      "historical account",
+      "epic"
+    ],
     "ordinary_duplicate_words": "review_only",
-    "recognized_markers": ["mythology", "myth", "mythic", "legend", "tradition", "tale", "story", "storytellers", "tragedy", "century", "historical account", "epic"]
+    "recognized_markers": [
+      "mythology",
+      "myth",
+      "mythic",
+      "legend",
+      "tradition",
+      "tale",
+      "story",
+      "storytellers",
+      "tragedy",
+      "century",
+      "historical account",
+      "epic"
+    ]
   },
   "rendered_caption_text": {
     "reject_mojibake": true,
-    "forbidden_sequences": ["�", "â€™", "â€œ", "â€", "Ã¢", "Ã‚"]
+    "forbidden_sequences": [
+      "�",
+      "â€™",
+      "â€œ",
+      "â€",
+      "Ã¢",
+      "Ã‚"
+    ]
   },
   "prose": {
     "smooth_character_intro_joins": true,
     "reject_awkward_intro_joins": true,
     "review_sentence_joins": true
   },
+  "codex_script_sanity_review": {
+    "enabled": true,
+    "hard_gate": true,
+    "reviewer": "Codex",
+    "report_file": "script_quality_review.json",
+    "hash_source": "scene_captions_joined_by_newline",
+    "required_checks": [
+      "what_if_opening",
+      "hook_natural_spoken_language",
+      "hook_emotional_stakes_clear",
+      "hook_grounded_in_scene",
+      "no_confusing_spatial_metaphor",
+      "source_provenance",
+      "causal_sequence",
+      "referents_clear",
+      "dynamic_name_scan_and_first_use_intros",
+      "folklore_variant_attributed",
+      "historical_claims_distinguished_from_legend",
+      "scene_visuals_match_action",
+      "no_repeated_exposition",
+      "no_meta_editorial_language",
+      "no_runtime_padding",
+      "hook_plain_spoken_imagery",
+      "hook_clear_human_stakes"
+    ],
+    "failure_message": "Codex script review must pass all required clarity, spoken-hook, story, name-intro, and no-padding checks for the current caption text.",
+    "hook_review_rules": {
+      "read_opening_aloud": true,
+      "require_direct_literal_action": true,
+      "require_listener_to_picture_who_is_harmed_and_what_happens": true,
+      "reject_grammatical_but_unnatural_phrasing": true,
+      "reject_spatial_or_poetic_wording_that_obscures_the_action": true,
+      "reject_formal_roles_when_a_common_word_is_clearer": [
+        "bridegroom"
+      ],
+      "require_reviewed_text_quote_in_report": true,
+      "failure_message": "Fail the hook if it sounds awkward aloud, hides the action behind poetic or spatial phrasing, or does not make the human stakes immediately clear."
+    }
+  },
   "name_spelling_review": {
     "enabled": true,
     "reviewer": "name_spelling_agent",
     "fail_on_misspelling": true,
     "common_misspellings": {
-      "Mehmed": ["Mehmet", "Mehmedh", "Mahmed"],
-      "Mitsuhide": ["Mitsuhidi", "Mitsuhideh"],
-      "Osiris": ["Oziris", "Osirys"]
+      "Mehmed": [
+        "Mehmet",
+        "Mehmedh",
+        "Mahmed"
+      ],
+      "Mitsuhide": [
+        "Mitsuhidi",
+        "Mitsuhideh"
+      ],
+      "Osiris": [
+        "Oziris",
+        "Osirys"
+      ]
     },
     "accepted_aliases": {
-      "Constantine XI": ["Constantine the Eleventh"]
+      "Constantine XI": [
+        "Constantine the Eleventh"
+      ]
     }
   },
   "historical_scene_review": {
@@ -253,17 +541,50 @@
       "enabled": true,
       "hard_gate": true,
       "patterns": [
-        {"pattern": "\\bcannot reconstruct the full fate\\b", "message": "bureaucratic abstraction; state plainly what the evidence cannot tell us"},
-        {"pattern": "\\bfrom the evidence\\b", "message": "bureaucratic evidence phrasing; name the records or say what they cannot tell us"},
-        {"pattern": "\\bdue to the fact that\\b", "message": "bureaucratic substitute for because"},
-        {"pattern": "\\bin accordance with\\b", "message": "bureaucratic substitute for under or following"},
-        {"pattern": "\\bwith regard to\\b", "message": "bureaucratic substitute for about"},
-        {"pattern": "\\bat this point in time\\b", "message": "bureaucratic substitute for now or then"},
-        {"pattern": "\\bit is important to note that\\b", "message": "editorial filler; state the fact directly"},
-        {"pattern": "\\bfor the purpose of\\b", "message": "bureaucratic substitute for to"}
-        ,{"pattern": "\\bcenters the .* record\\b", "message": "bureaucratic framing; say whose story the phrase tells"}
-        ,{"pattern": "\\babsence of .* is not proof of\\b", "message": "bureaucratic negation; state directly what the evidence does or does not show"}
-        ,{"pattern": "\\buncertain evidence\\b", "message": "abstract evidence phrase; name the uncertainty plainly"}
+        {
+          "pattern": "\\bcannot reconstruct the full fate\\b",
+          "message": "bureaucratic abstraction; state plainly what the evidence cannot tell us"
+        },
+        {
+          "pattern": "\\bfrom the evidence\\b",
+          "message": "bureaucratic evidence phrasing; name the records or say what they cannot tell us"
+        },
+        {
+          "pattern": "\\bdue to the fact that\\b",
+          "message": "bureaucratic substitute for because"
+        },
+        {
+          "pattern": "\\bin accordance with\\b",
+          "message": "bureaucratic substitute for under or following"
+        },
+        {
+          "pattern": "\\bwith regard to\\b",
+          "message": "bureaucratic substitute for about"
+        },
+        {
+          "pattern": "\\bat this point in time\\b",
+          "message": "bureaucratic substitute for now or then"
+        },
+        {
+          "pattern": "\\bit is important to note that\\b",
+          "message": "editorial filler; state the fact directly"
+        },
+        {
+          "pattern": "\\bfor the purpose of\\b",
+          "message": "bureaucratic substitute for to"
+        },
+        {
+          "pattern": "\\bcenters the .* record\\b",
+          "message": "bureaucratic framing; say whose story the phrase tells"
+        },
+        {
+          "pattern": "\\babsence of .* is not proof of\\b",
+          "message": "bureaucratic negation; state directly what the evidence does or does not show"
+        },
+        {
+          "pattern": "\\buncertain evidence\\b",
+          "message": "abstract evidence phrase; name the uncertainty plainly"
+        }
       ]
     },
     "natural_speech_gate": {
@@ -271,22 +592,52 @@
       "hard_gate": true,
       "purpose": "Reject strained metaphors, artificial dramatic phrasing, and sentences that sound written for effect instead of spoken to an audience.",
       "patterns": [
-        {"pattern": "\\b(?:suspended|hanging) in the dark\\b", "message": "forced metaphor; state what is unknown in plain spoken language"},
-        {"pattern": "\\b(?:silence|distance)\\b.*\\b(?:ship|road|wall|stone)\\b.*\\b(?:undo|erase|close)\\b", "message": "strained object metaphor; describe the concrete separation or loss"},
-        {"pattern": "\\bthe distance between .*\\b(?:became|turned into)\\b", "message": "abstract transformation; say what physically or historically happened"},
-        {"pattern": "\\b(?:history|the records?)\\b.*\\bremembers? only a\\b", "message": "artificial personification; state what survives in the record"},
-        {"pattern": "\\bno\\s+[^.!?]{0,60}\\bcan\\s+(?:restore|bring back|erase|undo)\\b", "message": "stock rhetorical construction; state the concrete fact directly"},
-        {"pattern": "\\b(?:the answer|the truth|the fate)\\b.*\\b(?:begins|waits|sleeps|hangs)\\b", "message": "abstract dramatic phrasing; state the unresolved fact directly"}
-        ,{"pattern": "\\bEven a [^.!?]{0,80}\\bslips from\\b", "message": "dangling even-construction; use a clear causal or contrastive sentence"}
+        {
+          "pattern": "\\b(?:suspended|hanging) in the dark\\b",
+          "message": "forced metaphor; state what is unknown in plain spoken language"
+        },
+        {
+          "pattern": "\\b(?:silence|distance)\\b.*\\b(?:ship|road|wall|stone)\\b.*\\b(?:undo|erase|close)\\b",
+          "message": "strained object metaphor; describe the concrete separation or loss"
+        },
+        {
+          "pattern": "\\bthe distance between .*\\b(?:became|turned into)\\b",
+          "message": "abstract transformation; say what physically or historically happened"
+        },
+        {
+          "pattern": "\\b(?:history|the records?)\\b.*\\bremembers? only a\\b",
+          "message": "artificial personification; state what survives in the record"
+        },
+        {
+          "pattern": "\\bno\\s+[^.!?]{0,60}\\bcan\\s+(?:restore|bring back|erase|undo)\\b",
+          "message": "stock rhetorical construction; state the concrete fact directly"
+        },
+        {
+          "pattern": "\\b(?:the answer|the truth|the fate)\\b.*\\b(?:begins|waits|sleeps|hangs)\\b",
+          "message": "abstract dramatic phrasing; state the unresolved fact directly"
+        },
+        {
+          "pattern": "\\bEven a [^.!?]{0,80}\\bslips from\\b",
+          "message": "dangling even-construction; use a clear causal or contrastive sentence"
+        }
       ]
     },
     "grammar_agreement_gate": {
       "enabled": true,
       "hard_gate": true,
       "patterns": [
-        {"pattern": "\\b(?:he|she|it)\\s+(?:are|were|have|do)\\b", "message": "subject and verb do not agree"},
-        {"pattern": "\\b(?:they|we)\\s+(?:is|was|has|does)\\b", "message": "subject and verb do not agree"},
-        {"pattern": "(?m)(?:^|[.!?]\\s+)(?:even|although|while)\\s+(?:a|an|the)\\b", "message": "dangling subordinate conjunction; complete the thought or rewrite the sentence"}
+        {
+          "pattern": "\\b(?:he|she|it)\\s+(?:are|were|have|do)\\b",
+          "message": "subject and verb do not agree"
+        },
+        {
+          "pattern": "\\b(?:they|we)\\s+(?:is|was|has|does)\\b",
+          "message": "subject and verb do not agree"
+        },
+        {
+          "pattern": "(?m)(?:^|[.!?]\\s+)(?:even|although|while)\\s+(?:a|an|the)\\b",
+          "message": "dangling subordinate conjunction; complete the thought or rewrite the sentence"
+        }
       ]
     },
     "semantic_repetition_gate": {
@@ -299,9 +650,19 @@
     "motivation_gate": {
       "enabled": true,
       "hard_gate": true,
-      "required_fields": ["goal", "obstacle", "stakes"],
+      "required_fields": [
+        "goal",
+        "obstacle",
+        "stakes"
+      ],
       "minimum_words_per_field": 3,
-      "forbid_vague_values": ["something", "things", "because", "for some reason", "the story continues"],
+      "forbid_vague_values": [
+        "something",
+        "things",
+        "because",
+        "for some reason",
+        "the story continues"
+      ],
       "failure_message": "each scene must make the acting character's goal, obstacle, and stakes explicit"
     },
     "fail_on_findings": true,
@@ -312,8 +673,19 @@
     "check_internal_pauses": true,
     "warn_internal_gap_seconds": 0.35,
     "fail_internal_gap_seconds": 0.5,
-    "sentence_terminal_punctuation": [".", "!", "?"],
-    "pause_justifying_punctuation": [",", ";", ":", ".", "!", "?"]
+    "sentence_terminal_punctuation": [
+      ".",
+      "!",
+      "?"
+    ],
+    "pause_justifying_punctuation": [
+      ",",
+      ";",
+      ":",
+      ".",
+      "!",
+      "?"
+    ]
   },
   "natural_speech_review": {
     "required": true,
@@ -342,51 +714,123 @@
     "require_separate_stems_for_delivery": false
   },
   "music": {
+    "enabled": true,
     "hard_gate": true,
     "require_episode_specific_profile": true,
-    "reject_generic_fallback_profiles": ["default", "default_ragnarok_palette"],
+    "reject_generic_fallback_profiles": [
+      "default",
+      "default_ragnarok_palette"
+    ],
     "require_json_direction_evidence": true,
     "require_scene_cue_coverage": true,
     "require_license_and_presence_gate": true,
-    "failure_message": "a soundtrack must be licensed, audible, and deliberately selected and arranged for this episode's authoritative JSON direction"
+    "failure_message": "music must have free-use license evidence and an independently reviewed culture-, period-, and vibe-fit record",
+    "require_free_video_license_evidence": true,
+    "require_culture_and_period_fit_review": true,
+    "culture_period_fit_source": "episode.audio.culture_period_fit",
+    "culture_period_fit_required_fields": [
+      "culture",
+      "period_or_era",
+      "sound_palette",
+      "fit_rationale"
+    ],
+    "allow_vibe_based_fit": true,
+    "forbid_claiming_historical_authenticity_without_sources": true
   },
   "delivery_integrity": {
     "require_timeline_asset_paths_exist": true,
     "require_srt_match_timeline_captions": true,
     "require_cache_text_match_effective_tts": true,
     "require_holistic_review": true,
-    "review_roles": ["procedural_pipeline_audit", "name_spelling_agent", "historical_scene_agent", "wording_agent", "natural_speech_review", "adversarial_render_review"]
+    "review_roles": [
+      "procedural_pipeline_audit",
+      "name_spelling_agent",
+      "historical_scene_agent",
+      "wording_agent",
+      "natural_speech_review",
+      "adversarial_render_review",
+      "camera_pacing_agent",
+      "overall_gate_compliance_agent"
+    ],
+    "require_camera_pacing_review": true,
+    "require_overall_gate_compliance_review": true
   },
   "multi_agent_review": {
     "enabled": true,
     "hard_gate": true,
     "require_all_enabled_roles": true,
     "required_report_status": "PASS",
-    "required_roles": ["audience_emotion_gate", "procedural_pipeline_audit", "name_spelling", "historical_scene", "wording", "natural_speech_review", "anatomy_artifact_review", "adversarial_render_review"],
-    "procedural_pipeline_audit": {"enabled": true, "hard_gate": true},
-    "name_spelling_agent": {"enabled": true, "hard_gate": true},
-    "historical_scene_agent": {"enabled": true, "hard_gate_on_declared_contradiction": true},
-    "wording_agent": {"enabled": true, "hard_gate": true},
-    "natural_speech_review": {"enabled": true, "hard_gate": true, "auditory_playback_required_when_available": true},
-    "adversarial_render_review": {"enabled": true, "hard_gate": true},
-    "line_artifact_agent": {"enabled": true, "hard_gate": true}
+    "required_roles": [
+      "audience_emotion_gate",
+      "procedural_pipeline_audit",
+      "name_spelling",
+      "historical_scene",
+      "wording",
+      "natural_speech_review",
+      "anatomy_artifact_review",
+      "adversarial_render_review"
+    ],
+    "procedural_pipeline_audit": {
+      "enabled": true,
+      "hard_gate": true
+    },
+    "name_spelling_agent": {
+      "enabled": true,
+      "hard_gate": true
+    },
+    "historical_scene_agent": {
+      "enabled": true,
+      "hard_gate_on_declared_contradiction": true
+    },
+    "wording_agent": {
+      "enabled": true,
+      "hard_gate": true
+    },
+    "natural_speech_review": {
+      "enabled": true,
+      "hard_gate": true,
+      "auditory_playback_required_when_available": true
+    },
+    "adversarial_render_review": {
+      "enabled": true,
+      "hard_gate": true
+    },
+    "line_artifact_agent": {
+      "enabled": true,
+      "hard_gate": true
+    }
   },
   "anatomy_review": {
     "enabled": true,
     "reviewer": "anatomy_artifact_agent",
     "hard_gate": true,
     "required_samples_per_scene": 4,
-    "required_positions": ["opening", "early", "middle", "ending"],
+    "required_positions": [
+      "opening",
+      "early",
+      "middle",
+      "ending"
+    ],
     "require_source_asset_review": true,
     "require_overlapping_crop_review": true,
     "overlap_fraction": 0.25,
     "minimum_crops_per_asset": 3,
     "required_verdict": "PASS",
     "forbidden_findings": [
-      "extra limb", "duplicated limb", "merged figure", "melted anatomy",
-        "duplicated face", "impossible joint", "fused hand", "malformed body",
-        "rotated head", "180 degree head", "unnatural neck", "reversed face",
-        "twisted face", "dislocated head"
+      "extra limb",
+      "duplicated limb",
+      "merged figure",
+      "melted anatomy",
+      "duplicated face",
+      "impossible joint",
+      "fused hand",
+      "malformed body",
+      "rotated head",
+      "180 degree head",
+      "unnatural neck",
+      "reversed face",
+      "twisted face",
+      "dislocated head"
     ]
   },
   "pronunciation": {
@@ -414,21 +858,102 @@
   },
   "character_intros": {
     "enabled": true,
-    "require_first_use_intro_for_known_names": true,
-    "lexicon_source": "batch_01/character_intro_lexicon.json",
+    "hard_gate": true,
     "max_inserted_words": 6,
     "max_new_intro_per_scene": 3,
     "never_repeat": true,
     "timing_authority": "narration_waveform",
     "spoiler_free": true,
-    "forbidden_outcome_terms": ["survivor", "dies", "dead", "murdered", "killed", "returns", "wins", "loses", "defeated"]
+    "forbidden_outcome_terms": [
+      "survivor",
+      "dies",
+      "dead",
+      "murdered",
+      "killed",
+      "returns",
+      "wins",
+      "loses",
+      "defeated"
+    ],
+    "require_reviewed_character_intro_for_every_story_character": true,
+    "dynamic_entity_review_source": "entity_resolution_review.entities",
+    "fail_if_character_role_intro_missing": true,
+    "require_episode_entity_review": true,
+    "require_first_use_intro_for_reviewed_characters": true
   },
   "entity_resolution": {
     "enabled": true,
     "hard_gate": true,
     "execution_stage": "pre_render_entity_audit",
-    "provider_order": ["local_llm", "configured_lookup"],
+    "provider_order": [
+      "local_llm",
+      "configured_lookup"
+    ],
     "unknown_name_action": "fail_with_scene_and_context",
     "require_role_intro_for_resolved_character": true
+  },
+  "overall_gate_compliance_review": {
+    "enabled": true,
+    "hard_gate": true,
+    "reviewer_role": "overall_gate_compliance_agent",
+    "report_file": "gate_compliance_review.json",
+    "run_after": [
+      "render",
+      "automated_qa",
+      "camera_pacing_agent"
+    ],
+    "run_before": [
+      "upload",
+      "delivery"
+    ],
+    "must_not_modify_production": true,
+    "require_hash_binding": [
+      "source_sha256",
+      "script_sha256",
+      "video_sha256",
+      "repository_commit_sha",
+      "repository_worktree_sha256"
+    ],
+    "require_working_tree_reviewed": true,
+    "required_gate_domains": [
+      "script_and_story",
+      "dynamic_name_discovery_and_character_intros",
+      "source_and_name_spelling",
+      "culture_period_music_and_free_license",
+      "camera_pacing",
+      "artwork_and_anatomy",
+      "scene_progression_and_transitions",
+      "audio_and_caption_timing",
+      "no_runtime_padding",
+      "delivery_integrity"
+    ],
+    "require_evidence_per_domain": true,
+    "zero_tolerance": true,
+    "report_status": "PASS"
+  },
+  "camera_pacing_review": {
+    "enabled": true,
+    "hard_gate": true,
+    "reviewer_role": "camera_pacing_agent",
+    "report_file": "camera_pacing_review.json",
+    "must_inspect_rendered_video": true,
+    "must_inspect_every_scene": true,
+    "must_review_initial_motion": true,
+    "must_review_full_scene_motion": true,
+    "must_check_cross_scene_speed_consistency": true,
+    "must_not_modify_production": true,
+    "zero_tolerance": true,
+    "required_fields": [
+      "video_sha256",
+      "timeline_sha256",
+      "scene_metrics",
+      "opening_motion_verdict",
+      "cross_scene_verdict",
+      "findings",
+      "status",
+      "repository_commit_sha",
+      "repository_worktree_sha256"
+    ],
+    "required_status": "PASS"
   }
 }

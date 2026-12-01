@@ -25,11 +25,11 @@ import soundfile as sf
 try:
     from .lifecycle import Lifecycle
     from .delivery_gate import validate as validate_delivery
-    from .entity_resolver import audit_text, find_name_candidates, resolve_unknown
+    from .entity_resolver import audit_text, find_name_candidates
 except ImportError:
     from batch_01.lifecycle import Lifecycle
     from batch_01.delivery_gate import validate as validate_delivery
-    from batch_01.entity_resolver import audit_text, find_name_candidates, resolve_unknown
+    from batch_01.entity_resolver import audit_text, find_name_candidates
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -40,7 +40,6 @@ WORK = ROOT / "episodes"
 FEEDBACK_POLICY = json.loads((ROOT.parent / "production_feedback_gates.json").read_text(encoding="utf-8"))
 MAX_HORIZONTAL_TRAVEL_RATE = float(FEEDBACK_POLICY["camera"]["max_normalized_travel_per_second"])
 PRONUNCIATION_LEXICON = json.loads((ROOT / "pronunciation_lexicon.json").read_text(encoding="utf-8"))
-CHARACTER_INTRO_LEXICON = json.loads((ROOT / "character_intro_lexicon.json").read_text(encoding="utf-8"))
 CHARACTER_INTRO_POLICY = FEEDBACK_POLICY.get("character_intros", {})
 MOJIBAKE_REPLACEMENTS = {
     "â€™": "'",
@@ -248,6 +247,12 @@ MUSIC_PROFILES[38] = [
     {"title": "Delirium", "artist": "Eugenio Mininni", "url": "https://mixkit.co/free-stock-music/mood/suspenseful/", "file": "mixkit_delirium_eugenio_mininni.mp3"},
 ]
 
+# Episode 45: unique Chinese traditional instrumental from Pixabay, tagged for
+# guzheng, erhu, flute, and ancient Chinese folk style. Single continuous bed.
+MUSIC_PROFILES[45] = [
+    {"title": "Chinese Traditional", "artist": "AtlasAudio", "url": "https://pixabay.com/music/china-chinese-traditional-617551/", "file": "chinese-traditional-617551.mp3", "provider": "Pixabay", "license_url": "https://pixabay.com/service/license-summary/", "license_name": "Pixabay Content License", "attribution": "Music by AtlasAudio from Pixabay", "youtube_content_id": False},
+]
+
 # Episode 06 uses a distinct licensed trio so the soundtrack QA gate can
 # distinguish this rebuild from earlier episode renders.
 MUSIC_PROFILES[6] = [
@@ -299,6 +304,40 @@ def load_episode(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def validate_codex_script_review(spec: dict[str, Any], epdir: Path) -> list[str]:
+    """Require a fresh Codex prose review before narration or rendering."""
+    policy = FEEDBACK_POLICY.get("codex_script_sanity_review", {})
+    if not policy.get("enabled", False):
+        return []
+    report_path = epdir / str(policy.get("report_file", "script_quality_review.json"))
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return [f"Codex script review is missing or unreadable: {report_path.name}"]
+    errors: list[str] = []
+    if report.get("reviewer") != policy.get("reviewer", "Codex"):
+        errors.append("script review does not identify Codex as reviewer")
+    if report.get("status") != "PASS":
+        errors.append("Codex script review is not PASS")
+    captions = "\n".join(str(scene.get("caption", "")) for scene in spec.get("scenes", []))
+    expected_hash = hashlib.sha256(captions.encode("utf-8")).hexdigest()
+    if str(report.get("script_sha256", "")).lower() != expected_hash:
+        errors.append("Codex script review is stale for current scene captions")
+    scenes = spec.get("scenes", [])
+    hook_review = report.get("hook_review", {})
+    if not scenes or not isinstance(hook_review, dict):
+        errors.append("Codex script review must include evidence for the opening hook")
+    elif hook_review.get("reviewed_text") != str(scenes[0].get("caption", "")):
+        errors.append("Codex hook review does not quote the current opening scene caption")
+    elif not str(hook_review.get("reason", "")).strip():
+        errors.append("Codex hook review must explain why the opening sounds natural and emotionally clear")
+    checks = report.get("checks", {})
+    for name in policy.get("required_checks", []):
+        if not isinstance(checks, dict) or checks.get(name) != "PASS":
+            errors.append(f"Codex script review check is missing or not PASS: {name}")
+    return errors
+
+
 def episode_paths(ep: int) -> tuple[Path, Path]:
     matches = sorted(SOURCE.glob(f"{ep:02d}_*.json"))
     if not matches:
@@ -325,14 +364,6 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
     if intro_policy.get("enabled", True):
         max_intro_words = int(intro_policy.get("max_inserted_words", 6))
         forbidden_intro_terms = [str(x).lower() for x in intro_policy.get("forbidden_outcome_terms", [])]
-        for name, intro in CHARACTER_INTRO_LEXICON.items():
-            intro_words = str(intro).split()
-            if len(intro_words) > max_intro_words:
-                errors.append(f"character intro for {name} exceeds {max_intro_words} words")
-            if intro_policy.get("spoiler_free", True):
-                for term in forbidden_intro_terms:
-                    if re.search(rf"\b{re.escape(term)}\b", str(intro).lower()):
-                        errors.append(f"character intro for {name} contains spoiler outcome term {term!r}")
     if pronunciation_policy.get("reject_empty_overrides"):
         for written, phonetic in PRONUNCIATION_LEXICON.items():
             if not str(written).strip() or not str(phonetic).strip():
@@ -348,18 +379,20 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
     scenes = spec.get("scenes", [])
     if len(scenes) != 6:
         errors.append(f"expected 6 scenes, found {len(scenes)}")
-    if intro_policy.get("enabled", True) and intro_policy.get("require_first_use_intro_for_known_names", True):
+    if intro_policy.get("enabled", True) and intro_policy.get("require_first_use_intro_for_reviewed_characters", True):
         # Validate the same effective captions that narration generation will
         # use. A known name is not allowed to reach TTS on first use without
         # its short, spoiler-free identifier.
         prior_effective: list[str] = []
         seen_names: set[str] = set()
         intro_phrase_counts: dict[str, int] = {}
+        max_new_intro_per_scene = int(intro_policy.get("max_new_intro_per_scene", 3))
         for scene_index, scene in enumerate(scenes, 1):
             raw_caption = normalize_text(str(scene.get("caption", "")))
             effective = effective_scene_caption(spec, scene_index - 1, raw_caption, prior_effective)
-            effective = add_character_intro(effective, prior_effective)
-            for name, intro in CHARACTER_INTRO_LEXICON.items():
+            effective = add_character_intro(effective, prior_effective, spec=spec)
+            scene_new_intro_count = 0
+            for name, intro in character_intro_map(spec).items():
                 name_re = rf"\b{re.escape(name)}\b"
                 if not re.search(name_re, raw_caption) or name.lower() in seen_names:
                     continue
@@ -368,13 +401,16 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
                 if intro_text not in effective.lower() and intro_core not in effective.lower():
                     errors.append(f"scene {scene_index} first use of {name} lacks required short character intro")
                 seen_names.add(name.lower())
+                scene_new_intro_count += 1
+            if scene_new_intro_count > max_new_intro_per_scene:
+                errors.append(f"scene {scene_index} adds {scene_new_intro_count} first-use character intros; limit is {max_new_intro_per_scene}")
             # An entity can first appear inside an earlier generated intro,
             # such as Uruk inside “the king of Uruk”.  Count that as its first
             # use so later source captions do not demand the place intro again.
-            for name in CHARACTER_INTRO_LEXICON:
+            for name in character_intro_map(spec):
                 if re.search(rf"\b{re.escape(name)}\b", effective, re.IGNORECASE):
                     seen_names.add(name.lower())
-            for name, intro in CHARACTER_INTRO_LEXICON.items():
+            for name, intro in character_intro_map(spec).items():
                 intro_core = re.sub(r"^(?:the|a|an)\s+", "", str(intro).strip().lower())
                 phrase = intro_core or str(intro).strip().lower()
                 count = len(re.findall(rf"\b{re.escape(phrase)}\b", effective.lower()))
@@ -387,7 +423,7 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
                     if len(re.findall(rf"\b{re.escape(phrase)}\b", effective)) > max_count:
                         errors.append(f"scene {scene_index} repeats proper-noun phrase {phrase!r}")
                 if repetition_gate.get("check_intro_descriptor_repetition", True):
-                    for name, intro in CHARACTER_INTRO_LEXICON.items():
+                    for name, intro in character_intro_map(spec).items():
                         words = [word for word in re.findall(r"[a-z]+", str(intro).lower()) if word not in {"the", "a", "an", "of", "their"}]
                         if len(words) < 2:
                             continue
@@ -398,11 +434,32 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
         for name, count in intro_phrase_counts.items():
             if count > 1:
                 errors.append(f"entity intro repeated for {name}: {count} occurrences")
-        # The static lexicon is not authoritative. Every likely proper name
-        # in the story must be reviewed by the local LLM or configured lookup
-        # service. Unknown names must fail closed rather than being skipped.
+        # Every likely name is checked against this episode's explicit review.
+        # A static catalog or fixed intro list cannot satisfy the gate.
         story_text = " ".join(normalize_text(str(scene.get("caption", ""))) for scene in scenes)
-        for finding in audit_text(story_text):
+        entity_review = spec.get("entity_resolution_review", {})
+        reviewed_entities = entity_review.get("entities", []) if isinstance(entity_review, dict) else []
+        if intro_policy.get("require_episode_entity_review", True):
+            if not isinstance(entity_review, dict) or str(entity_review.get("status", "")).upper() != "PASS" or not isinstance(reviewed_entities, list):
+                errors.append("a passing episode-specific entity review is required; fixed name lexicons cannot substitute")
+        if intro_policy.get("require_reviewed_character_intro_for_every_story_character", True):
+            for entity in reviewed_entities:
+                if not isinstance(entity, dict) or str(entity.get("status", "")).upper() != "PASS":
+                    continue
+                if not entity.get("is_proper_name") or str(entity.get("entity_type", "")).casefold() not in {"character", "person", "creature", "deity"}:
+                    continue
+                name = str(entity.get("name", "unknown"))
+                intro = str(entity.get("intro", "")).strip()
+                if not intro:
+                    errors.append(f"reviewed character {name} is missing a first-use role intro")
+                    continue
+                if len(intro.split()) > max_intro_words:
+                    errors.append(f"character intro for {name} exceeds {max_intro_words} words")
+                if intro_policy.get("spoiler_free", True):
+                    for term in forbidden_intro_terms:
+                        if re.search(rf"\b{re.escape(term)}\b", intro, re.IGNORECASE):
+                            errors.append(f"character intro for {name} contains spoiler outcome term {term!r}")
+        for finding in audit_text(story_text, reviewed_entities=reviewed_entities):
             errors.append("entity resolution: " + str(finding.get("name", "unknown")) + " — " + str(finding.get("reason", "unresolved")))
     # The authoritative story JSON owns the opening hook.  It must be the
     # first spoken/captioned text, and it must not be duplicated in another
@@ -599,99 +656,59 @@ def effective_scene_caption(spec: dict[str, Any], scene_index: int, caption: str
     return caption
 
 
-def add_character_intro(caption: str, prior_captions: list[str]) -> str:
-    """Add short identifiers for every first-use named story character."""
+def character_intro_map(spec: dict[str, Any] | None = None) -> dict[str, str]:
+    """Return only episode-reviewed character names and role descriptions."""
+    if not isinstance(spec, dict):
+        return {}
+    review = spec.get("entity_resolution_review", {})
+    if not isinstance(review, dict) or str(review.get("status", "")).upper() != "PASS":
+        return {}
+    entities = review.get("entities", [])
+    if not isinstance(entities, list):
+        return {}
+    intros: dict[str, str] = {}
+    for entity in entities:
+        if not isinstance(entity, dict):
+            continue
+        if str(entity.get("status", "")).upper() != "PASS" or not entity.get("is_proper_name"):
+            continue
+        if str(entity.get("entity_type", "")).casefold() not in {"character", "person", "creature", "deity"}:
+            continue
+        name, intro = str(entity.get("name", "")).strip(), str(entity.get("intro", "")).strip()
+        if name and intro:
+            intros[name] = intro
+    return intros
+
+
+def character_intro_is_near_name(text: str, name: str, intro: str) -> bool:
+    match = re.search(rf"\b{re.escape(name)}\b", text, re.IGNORECASE)
+    if not match:
+        return False
+    radius = max(72, len(intro) + 24)
+    local_text = text[max(0, match.start() - radius):min(len(text), match.end() + radius)].casefold()
+    intro_text = intro.casefold()
+    intro_core = re.sub(r"^(?:the|a|an)\s+", "", intro_text)
+    return intro_text in local_text or intro_core in local_text
+
+
+def add_character_intro(caption: str, prior_captions: list[str], spec: dict[str, Any] | None = None) -> str:
+    """Add reviewed role introductions at a character's first spoken mention."""
     if not CHARACTER_INTRO_POLICY.get("enabled", True):
         return caption
-    # Keep a stable snapshot of the source caption.  Do not discover a second
-    # entity from wording inserted for the first entity in this same pass.
     source_caption = caption
     prior = " ".join(prior_captions)
     max_words = int(CHARACTER_INTRO_POLICY.get("max_inserted_words", 6))
-    for name, intro in CHARACTER_INTRO_LEXICON.items():
+    for name, intro in character_intro_map(spec).items():
         name_pattern = rf"\b{re.escape(name)}\b"
-        # Require authoritative capitalization so ordinary phrases such as
-        # “one death” cannot trigger the separate character “One Death”.
         if not re.search(name_pattern, source_caption) or re.search(name_pattern, prior, re.IGNORECASE):
             continue
-        intro_text = str(intro).lower()
-        intro_core = re.sub(r"^(?:the|a|an)\s+", "", intro_text)
-        if intro_text in caption.lower() or intro_core in caption.lower():
-            continue
-        if len(str(intro).split()) > max_words:
-            continue
-        source_pattern = rf"\bIn\s+{re.escape(name)}\b\s*,?"
-        if re.search(source_pattern, caption, re.IGNORECASE):
-            caption = re.sub(source_pattern, f"{name}, {intro},", caption, count=1, flags=re.IGNORECASE)
-            continue
-        # Preserve an existing article and sentence punctuation. This keeps
-        # first-use additions natural for phrases such as "the Minotaur."
-        article_pattern = rf"\b(?P<article>the|a|an)\s+{re.escape(name)}\b\s*,?"
-        article_match = re.search(article_pattern, caption, re.IGNORECASE)
-        if article_match:
-            replacement = f"{article_match.group('article')} {name}, {intro}, "
-            caption = caption[:article_match.start()] + replacement + caption[article_match.end():]
+        if character_intro_is_near_name(caption, name, intro) or len(intro.split()) > max_words:
             continue
         pattern = rf"\b{re.escape(name)}\b\s*,?"
-        replacement = f"{name}, {intro}, "
-        caption = re.sub(pattern, replacement, caption, count=1)
-    # Expansion episodes can introduce names that are not in the static
-    # lexicon. Resolve a short role from the surrounding authoritative prose
-    # rather than requiring manual catalog insertion.
-    prior_lower = prior.casefold()
-    for name in find_name_candidates(source_caption):
-        possessive_base = name[:-1] if name.casefold().endswith("s") else name
-        if (
-            name.casefold() in {"edo", "japan"}
-            or re.search(rf"\b{re.escape(name)}\b", prior_lower, re.IGNORECASE)
-            or (possessive_base != name and re.search(rf"\b{re.escape(possessive_base)}\b", prior_lower, re.IGNORECASE))
-        ):
-            continue
-        if has_local_character_context(caption, name):
-            continue
-        window = caption.lower()
-        if "samurai" in window or "ronin" in window:
-            intro = "a samurai leader"
-        elif "official" in window:
-            intro = "a court official"
-        elif "shogun" in window:
-            intro = "a military ruler"
-        else:
-            continue
-        pattern = rf"\b{re.escape(name)}\b\s*,?"
-        return re.sub(pattern, f"{name}, {intro}, ", caption, count=1)
-    # Every unresolved story name must be reviewed by the configured local
-    # LLM or lookup service. Never silently pass an unknown first-use name.
-    for name in find_name_candidates(source_caption):
-        if re.search(rf"\b{re.escape(name)}\b", prior, re.IGNORECASE):
-            continue
-        resolved = resolve_unknown(name, caption)
-        if not resolved or str(resolved.get("is_proper_name", "")).lower() not in {"true", "1", "yes"}:
-            continue
-        intro = str(resolved.get("intro", "")).strip()
-        if not intro or len(intro.split()) > max_words:
-            continue
-        pattern = rf"\b{re.escape(name)}\b\s*,?"
-        return re.sub(pattern, f"{name}, {intro}, ", caption, count=1)
+        caption = re.sub(pattern, f"{name}, {intro}, ", caption, count=1)
     caption = re.sub(r",\s+\.", ".", caption)
     caption = re.sub(r",\s+,", ",", caption)
     return caption
-
-
-def has_local_character_context(caption: str, name: str) -> bool:
-    """Recognize a source-provided role descriptor near a first-use name."""
-    match = re.search(rf"\b{re.escape(name)}\b", caption, re.IGNORECASE)
-    if not match:
-        return False
-    window = caption[max(0, match.start() - 55):match.end() + 55].lower()
-    role_terms = (
-        "young", "child", "goddess", "god", "king", "queen", "lord", "lords",
-        "ruler", "rulers", "hero", "princess", "prince", "spirit", "monster", "official",
-        "creature", "brother", "sister", "father", "mother", "son", "daughter",
-        "husband", "wife", "warrior", "general", "emperor", "empress", "archer",
-        "bat", "woman", "man", "samurai", "ronin", "shogun"
-    )
-    return any(re.search(rf"\b{re.escape(term)}\b", window) for term in role_terms)
 
 
 def smooth_prose(caption: str) -> str:
@@ -798,7 +815,7 @@ def build_narration(spec: dict[str, Any], epdir: Path) -> Path:
     for idx, scene in enumerate(spec["scenes"]):
         caption = normalize_text(str(scene["caption"]))
         caption = effective_scene_caption(spec, idx, caption, prior_captions)
-        caption = add_character_intro(caption, prior_captions)
+        caption = add_character_intro(caption, prior_captions, spec=spec)
         caption = smooth_prose(caption)
         if FEEDBACK_POLICY.get("wording_review", {}).get("smooth_safe_gate_insertions_before_tts", True):
             from .wording_agent import smooth_gate_insertions
@@ -1153,16 +1170,21 @@ def render_video(spec: dict[str, Any], epdir: Path) -> Path:
                 "primary_direction": "right",
                 "no_shake": True,
                 "no_hard_crop_changes": True,
+                "pacing_model": "linear_constant_velocity",
+                "normalized_speed_per_second": round(abs(f2 - f0) / max(0.01, dur), 6),
             })
         else:
-            zoom = f"1.55+0.10*{eased}"
+            linear_progress = f"on/{frames-1}"
+            zoom = f"1.55+0.10*{linear_progress}"
             x = "iw/2-(iw/zoom/2)"
-            y = f"(ih-ih/zoom)*({yprogress})"
+            y = f"(ih-ih/zoom)*({y0:.6f}+({y2-y0:.6f})*{linear_progress})"
             scene["travel_axis"] = "vertical"
             scene.setdefault("camera", {}).update({
                 "primary_direction": "vertical",
                 "no_shake": True,
                 "no_hard_crop_changes": True,
+                "pacing_model": "linear_constant_velocity",
+                "normalized_speed_per_second": round(abs(y2 - y0) / max(0.01, dur), 6),
             })
         # Scene boundaries are composited later as incoming-scene alpha fades.
         # Do not fade individual segments to black here.
@@ -1216,9 +1238,9 @@ def build_audio(spec: dict[str, Any], epdir: Path) -> Path:
     adir = epdir / "audio"
     mixdir = adir / "mixkit"; mixdir.mkdir(exist_ok=True)
     profile = MUSIC_PROFILES.get(spec["episode_number"], MUSIC_PROFILES["default"])
-    tracks = [ROOT.parent / "audio" / "mixkit" / item["file"] for item in profile]
+    tracks = [ROOT.parent / "audio" / ("pixabay" if item.get("provider") == "Pixabay" else "mixkit") / item["file"] for item in profile]
     if not all(x.exists() for x in tracks):
-        raise FileNotFoundError("Mixkit tracks missing from the existing licensed asset cache")
+        raise FileNotFoundError("A soundtrack track is missing from the local licensed asset cache")
     music = adir / "music_stem.wav"
     # Use the story's emotional cue labels to arrange a three-part licensed bed.
     # Keep the cinematic bed present beneath speech. Episodes 07 and 08 already
@@ -1227,11 +1249,17 @@ def build_audio(spec: dict[str, Any], epdir: Path) -> Path:
     music_scale = 1.5 if spec["episode_number"] in (7, 8) else (2.0 if spec["episode_number"] == 21 else (1.6 if spec["episode_number"] == 30 else (1.25 if spec["episode_number"] == 38 else 1.0)))
     cue_two = round(tl["scenes"][1]["start"] * 1000)
     cue_three = round(tl["scenes"][3]["start"] * 1000)
-    f = (f"[0:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.22*music_scale:.3f},lowpass=f=3200,afade=t=in:st=0:d=3,afade=t=out:st={max(0,runtime-3):.3f}:d=3[m0];"
-         f"[1:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.20*music_scale:.3f},lowpass=f=4800,adelay={cue_two}|{cue_two}[m1];"
-         f"[2:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.16*music_scale:.3f},lowpass=f=5200,adelay={cue_three}|{cue_three}[m2];"
-         f"[m0][m1][m2]amix=inputs=3:duration=longest:dropout_transition=2,atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,equalizer=f=2600:t=q:w=1:g=-3,aresample=48000[m]")
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(tracks[0]), "-i", str(tracks[1]), "-i", str(tracks[2]), "-filter_complex", f, "-map", "[m]", "-ac", "2", "-c:a", "pcm_s16le", str(music)])
+    if len(tracks) == 1:
+        f = (f"[0:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.22*music_scale:.3f},lowpass=f=3200,"
+             f"afade=t=in:st=0:d=3,afade=t=out:st={max(0,runtime-3):.3f}:d=3,aresample=48000[m]")
+        music_inputs = ["-i", str(tracks[0])]
+    else:
+        f = (f"[0:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.22*music_scale:.3f},lowpass=f=3200,afade=t=in:st=0:d=3,afade=t=out:st={max(0,runtime-3):.3f}:d=3[m0];"
+             f"[1:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.20*music_scale:.3f},lowpass=f=4800,adelay={cue_two}|{cue_two}[m1];"
+             f"[2:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.16*music_scale:.3f},lowpass=f=5200,adelay={cue_three}|{cue_three}[m2];"
+             f"[m0][m1][m2]amix=inputs=3:duration=longest:dropout_transition=2,atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,equalizer=f=2600:t=q:w=1:g=-3,aresample=48000[m]")
+        music_inputs = [arg for track in tracks for arg in ("-i", str(track))]
+    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", *music_inputs, "-filter_complex", f, "-map", "[m]", "-ac", "2", "-c:a", "pcm_s16le", str(music)])
     narration = adir / "narration.wav"
     sfx = adir / "sfx_stem.wav"
     # Procedural, attribution-free accents: soft tonal hit per scene plus low air.
@@ -1241,10 +1269,10 @@ def build_audio(spec: dict[str, Any], epdir: Path) -> Path:
     final_music_gain = 2.5 if spec["episode_number"] in (7, 8) else (2.0 if spec["episode_number"] == 21 else (1.35 if spec["episode_number"] == 30 else 1.0))
     mix = f"[0:a]aresample=48000,pan=stereo|c0=c0|c1=c0,asplit=2[narr][key];[1:a]aresample=48000,pan=stereo|c0=c0|c1=c1,volume={final_music_gain:.2f}[music];[music][key]sidechaincompress=threshold=0.015:ratio=5:attack=60:release=700:makeup=1[duck];[2:a]aresample=48000,pan=stereo|c0=c0|c1=c1,volume=0.45[s];[narr][duck][s]amix=inputs=3:duration=longest:dropout_transition=0,atrim=0:{runtime:.3f},loudnorm=I=-14:TP=-1:LRA=11:print_format=summary[out]"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "warning", "-i", str(narration), "-i", str(music), "-i", str(sfx), "-filter_complex", mix, "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(final)])
-    profile_name = {3: "midas_mystery_reflection", 4: "pandora_liminal_mystery", 5: "orpheus_underworld_silence", 6: "amaterasu_sunrise_ritual", 7: "houyi_solar_balance", 8: "yuki_onna_winter_mystery", 9: "honnoji_fire_and_ash", 10: "sun_wukong_cloud_quest", 11: "osiris_afterlife_registers", 12: "inanna_seven_gates", 13: "sekhmet_red_flood", 14: "atrahasis_blue_flood", 15: "isis_scorpion_mercy", 16: "arjuna_dharma_choice", 17: "savitri_death_bargain", 18: "rostam_family_tragedy", 19: "fisherman_jinni_cunning", 20: "nala_damayanti_lost_kingdom", 21: "lancelot_guinevere_forbidden_love", 22: "constantinople_last_walls", 23: "joan_trial_and_fire", 24: "princes_tower_vanishing", 25: "dancing_plague_unrest", 26: "hero_twins_xibalba", 27: "anansi_stories_from_earth", 28: "maui_island_lift", 29: "sundiata_mali_lion", 30: "roanoke_coastal_mystery", 36: "psyche_eros_forbidden_face", 37: "gilgamesh_enkidu_grief_and_walls", 38: "antigone_tragic_decree"}.get(spec["episode_number"], "default_ragnarok_palette")
+    profile_name = {3: "midas_mystery_reflection", 4: "pandora_liminal_mystery", 5: "orpheus_underworld_silence", 6: "amaterasu_sunrise_ritual", 7: "houyi_solar_balance", 8: "yuki_onna_winter_mystery", 9: "honnoji_fire_and_ash", 10: "sun_wukong_cloud_quest", 11: "osiris_afterlife_registers", 12: "inanna_seven_gates", 13: "sekhmet_red_flood", 14: "atrahasis_blue_flood", 15: "isis_scorpion_mercy", 16: "arjuna_dharma_choice", 17: "savitri_death_bargain", 18: "rostam_family_tragedy", 19: "fisherman_jinni_cunning", 20: "nala_damayanti_lost_kingdom", 21: "lancelot_guinevere_forbidden_love", 22: "constantinople_last_walls", 23: "joan_trial_and_fire", 24: "princes_tower_vanishing", 25: "dancing_plague_unrest", 26: "hero_twins_xibalba", 27: "anansi_stories_from_earth", 28: "maui_island_lift", 29: "sundiata_mali_lion", 30: "roanoke_coastal_mystery", 36: "psyche_eros_forbidden_face", 37: "gilgamesh_enkidu_grief_and_walls", 38: "antigone_tragic_decree", 45: "meng_jiangnu_chinese_traditional_grief"}.get(spec["episode_number"], "default_ragnarok_palette")
     source_audio = spec.get("audio", {})
     scene_cues = [{"scene": scene["id"], "cue": scene.get("music", {}).get("cue", ""), "instrumentation": scene.get("music", {}).get("instrumentation", "")} for scene in spec.get("scenes", [])]
-    music_sources = {"profile": profile_name, "episode_specific_profile": spec["episode_number"] in MUSIC_PROFILES and spec["episode_number"] != 0, "soundtrack_direction": source_audio.get("soundtrack_direction", ""), "scene_cues": scene_cues, "selection_rationale": f"Profile {profile_name} selected for the episode's JSON soundtrack direction and cue progression.", "license_policy": "commercial_use_true_attribution_required_false", "sources": [{**item, "license_url": "https://mixkit.co/license/modal/musicFree/", "local_file": track.name, "commercial_use": True, "attribution_required": False, "tiktok_use": True, "content_id_registration": False} for item, track in zip(profile, tracks)], "note": "Licensed stock bed is arranged for emotional shape; it is not claimed to be historically authentic instrumentation for the civilization. Episode-specific profiles prevent accidental soundtrack reuse."}
+    music_sources = {"profile": profile_name, "episode_specific_profile": spec["episode_number"] in MUSIC_PROFILES and spec["episode_number"] != 0, "soundtrack_direction": source_audio.get("soundtrack_direction", ""), "culture_period_fit": source_audio.get("culture_period_fit", {}), "scene_cues": scene_cues, "selection_rationale": f"Profile {profile_name} selected for the episode's JSON soundtrack direction and cue progression.", "license_policy": "free_for_video_use_evidence_required", "sources": [{**item, "license_url": item.get("license_url", "https://mixkit.co/license/modal/musicFree/"), "license": item.get("license_name", "Mixkit Stock Music Free License"), "local_file": track.name, "commercial_use": True, "free_for_video": True, "attribution_required": False, "tiktok_use": item.get("provider") != "Pixabay", "content_id_registration": item.get("youtube_content_id", False)} for item, track in zip(profile, tracks)], "note": "Music is selected for the episode's stated culture, period, and emotional vibe. Historical authenticity is not claimed without source evidence."}
     (epdir / "music_sources.json").write_text(json.dumps(music_sources, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out = epdir / "final_vertical_1080x1920.mp4"
     video = epdir / ("video_captioned.mp4" if SUBTITLE_MODE == "burned" else "video_only.mp4")
@@ -1310,7 +1338,7 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
     sources_path = epdir / "music_sources.json"
     if sources_path.exists():
         sources = json.loads(sources_path.read_text(encoding="utf-8"))
-        if spec["episode_number"] in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38):
+        if spec["episode_number"] in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 38, 45):
             reused = {"Epical Drums 05", "Epic Games", "A New Life", "Fright Night", "Valley Sunset", "Silent Descent", "Sun and His Daughter", "Discover", "Spirit in the Woods", "Fallen (Asper)", "Tapis", "Echoes", "Games Worldbeat", "Serene View", "Forest Treasure", "Hip Hop 02", "Hazy After Hours", "Tech House vibes", "Deep Urban", "Secret Garden", "Piano Horror", "Epical Drums 01", "Sports Highlights", "Complicated", "Can't Get You Off My Mind", "Romantic", "Latin Lovers", "Gimme that Groove!", "Beautiful Dream", "Driving Ambition", "Cat Walk", "Night Sky Hip Hop", "Praise the Lord", "C.B.P.D", "Pop 05", "Villa Penthouse", "Wedding 01", "Dirty Thinkin'", "Island Beat", "A Very Happy Christmas", "Sleepy Cat", "Romantic 05", "Relaxing Country", "Relaxing in Nature", "Look At The Bright Side", "Chill Bro", "Just Chill", "Recline and Chill", "Tears of Joy", "The Long Road", "BRIDGE NÂ° 98", "Dark Shadows", "Indian Meditations", "Nield Grohm Hanging 4", "Ode to Loneliness", "The Journey", "We'll Be Okay", "Forever Love", "Wedding Harp", "Classical vibes 2", "Classical vibes 4", "Skyline", "Fragments Of Bangkok", "Classical 3", "Dreaming Big", "Classical vibes 3", "Unforgiven", "Torn Threads", "Staring at the Night Sky", "Feedback Dreams", "Delirium", "Selpan", "Wake Up Now", "A Decade in Beijing", "Sicilian Coffee"}.intersection(item.get("title", "") for item in sources.get("sources", []))
             # Replace the legacy catalog-wide blacklist with an evidence-based
             # comparison against actually rendered earlier episodes.  A track
@@ -1325,8 +1353,33 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
                         continue
             reused = prior_titles.intersection(item.get("title", "") for item in sources.get("sources", []))
             if reused: errors.append(f"episode {spec['episode_number']} reused an earlier soundtrack: " + ", ".join(sorted(reused)))
-            expected_profile = {3: "midas_mystery_reflection", 4: "pandora_liminal_mystery", 5: "orpheus_underworld_silence", 6: "amaterasu_sunrise_ritual", 7: "houyi_solar_balance", 8: "yuki_onna_winter_mystery", 9: "honnoji_fire_and_ash", 10: "sun_wukong_cloud_quest", 11: "osiris_afterlife_registers", 12: "inanna_seven_gates", 13: "sekhmet_red_flood", 14: "atrahasis_blue_flood", 15: "isis_scorpion_mercy", 16: "arjuna_dharma_choice", 17: "savitri_death_bargain", 18: "rostam_family_tragedy", 19: "fisherman_jinni_cunning", 20: "nala_damayanti_lost_kingdom", 21: "lancelot_guinevere_forbidden_love", 22: "constantinople_last_walls", 23: "joan_trial_and_fire", 24: "princes_tower_vanishing", 25: "dancing_plague_unrest", 26: "hero_twins_xibalba", 27: "anansi_stories_from_earth", 28: "maui_island_lift", 29: "sundiata_mali_lion", 30: "roanoke_coastal_mystery", 38: "antigone_tragic_decree"}[spec["episode_number"]]
+            expected_profile = {3: "midas_mystery_reflection", 4: "pandora_liminal_mystery", 5: "orpheus_underworld_silence", 6: "amaterasu_sunrise_ritual", 7: "houyi_solar_balance", 8: "yuki_onna_winter_mystery", 9: "honnoji_fire_and_ash", 10: "sun_wukong_cloud_quest", 11: "osiris_afterlife_registers", 12: "inanna_seven_gates", 13: "sekhmet_red_flood", 14: "atrahasis_blue_flood", 15: "isis_scorpion_mercy", 16: "arjuna_dharma_choice", 17: "savitri_death_bargain", 18: "rostam_family_tragedy", 19: "fisherman_jinni_cunning", 20: "nala_damayanti_lost_kingdom", 21: "lancelot_guinevere_forbidden_love", 22: "constantinople_last_walls", 23: "joan_trial_and_fire", 24: "princes_tower_vanishing", 25: "dancing_plague_unrest", 26: "hero_twins_xibalba", 27: "anansi_stories_from_earth", 28: "maui_island_lift", 29: "sundiata_mali_lion", 30: "roanoke_coastal_mystery", 38: "antigone_tragic_decree", 45: "meng_jiangnu_chinese_traditional_grief"}[spec["episode_number"]]
             if sources.get("profile") != expected_profile: errors.append(f"episode {spec['episode_number']} music profile is not {expected_profile}")
+        music_policy = FEEDBACK_POLICY.get("music", {})
+        fit = sources.get("culture_period_fit", {})
+        required_fit_fields = music_policy.get("culture_period_fit_required_fields", [])
+        if music_policy.get("require_culture_and_period_fit_review", True):
+            if not isinstance(fit, dict):
+                errors.append("music culture/period fit review is missing")
+            else:
+                for field in required_fit_fields:
+                    if not str(fit.get(field, "")).strip():
+                        errors.append(f"music culture/period fit review is missing {field}")
+        track_sources = sources.get("sources", [])
+        if not track_sources:
+            errors.append("music source evidence is missing")
+        for track in track_sources:
+            title = track.get("title", "untitled track")
+            if music_policy.get("require_free_video_license_evidence", True):
+                if track.get("free_for_video") is not True or track.get("commercial_use") is not True:
+                    errors.append(f"music track {title} lacks explicit free video/commercial-use evidence")
+                if not track.get("license_url") or not track.get("license"):
+                    errors.append(f"music track {title} lacks a license name or source URL")
+            local_audio = ROOT.parent / "audio" / ("pixabay" if track.get("provider") == "Pixabay" else "mixkit") / str(track.get("local_file", ""))
+            if not local_audio.is_file() or local_audio.stat().st_size == 0:
+                errors.append(f"music track {title} is not present in the local production cache")
+    else:
+        errors.append("music_sources.json is missing")
     narration_duration = duration(epdir / "audio" / "narration.wav")
     video_duration = duration(epdir / "final_vertical_1080x1920.mp4")
     if abs(narration_duration - tl["runtime_seconds"]) > 0.06: errors.append("narration duration disagrees with timeline")
@@ -1362,7 +1415,7 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
     if integrity_policy.get("require_cache_text_match_effective_tts", True):
         prior_captions: list[str] = []
         for index, source_scene in enumerate(spec["scenes"]):
-            expected_caption = smooth_prose(add_character_intro(effective_scene_caption(spec, index, normalize_text(str(source_scene["caption"])), prior_captions), prior_captions))
+            expected_caption = smooth_prose(add_character_intro(effective_scene_caption(spec, index, normalize_text(str(source_scene["caption"])), prior_captions), prior_captions, spec=spec))
             prior_captions.append(expected_caption)
             cache_path = epdir / "audio" / f"scene_{index + 1:02d}_cache.json"
             if not cache_path.exists():
@@ -1379,7 +1432,7 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
     caps = tl["narration"]["captions"]
     intro_policy = FEEDBACK_POLICY.get("character_intros", {})
     if intro_policy.get("spoiler_free", True):
-        for name, intro in CHARACTER_INTRO_LEXICON.items():
+        for name, intro in character_intro_map(spec).items():
             for term in intro_policy.get("forbidden_outcome_terms", []):
                 if re.search(rf"\b{re.escape(str(term))}\b", str(intro), re.IGNORECASE):
                     errors.append(f"character intro for {name} contains spoiler outcome term {term!r}")
@@ -1448,7 +1501,24 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
     for i, c in enumerate(caps, 1):
         out = audit / f"caption_{i:03d}.jpg"
         run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{min(c['start']+0.05, video_duration-0.05):.3f}", "-i", str(epdir / "final_vertical_1080x1920.mp4"), "-frames:v", "1", "-vf", "scale=180:320", str(out)])
-    report = {"episode": spec["episode_number"], "title": spec["title"], "timeline_runtime_seconds": tl["runtime_seconds"], "narration_runtime_seconds": round(narration_duration, 3), "video_runtime_seconds": round(video_duration, 3), "caption_count": len(caps), "caption_overlap_count": sum(1 for i in range(1, len(caps)) if caps[i]["start"] < caps[i-1]["end"] - 0.01), "scene_pauses_seconds": [{"from": tl["scenes"][i-1]["id"], "to": tl["scenes"][i]["id"], "seconds": tl["scenes"][i-1].get("measured_pause_after", tl["scenes"][i-1]["pause_after"]), "intended_seconds": tl["scenes"][i-1]["pause_after"]} for i in range(1, len(tl["scenes"]))], "source_integrity_classification": spec["source_integrity"]["classification"], "research_status": spec["source_integrity"]["research_status"], "auditory_playback": "not available to the agent; waveform, loudness, rendered-frame, and synchronization checks completed", "errors": errors, "status": "PASS" if not errors else "FAIL"}
+    intro_evidence = []
+    prior_intro_captions: list[str] = []
+    for index, scene_spec in enumerate(spec.get("scenes", [])):
+        raw = normalize_text(str(scene_spec.get("caption", "")))
+        effective = smooth_prose(add_character_intro(effective_scene_caption(spec, index, raw, prior_intro_captions), prior_intro_captions, spec=spec))
+        prior_intro_captions.append(effective)
+    for entity_name, role_intro in character_intro_map(spec).items():
+        first_scene_index = next((i for i, scene in enumerate(spec.get("scenes", [])) if re.search(rf"\b{re.escape(entity_name)}\b", str(scene.get("caption", "")), re.IGNORECASE)), None)
+        if first_scene_index is None:
+            continue
+        text = prior_intro_captions[first_scene_index]
+        intro_core = re.sub(r"^(?:the|a|an)\s+", "", role_intro.strip(), flags=re.IGNORECASE)
+        passes = character_intro_is_near_name(text, entity_name, role_intro)
+        intro_evidence.append({"name": entity_name, "role_intro": role_intro, "first_scene": f"S{first_scene_index + 1:02d}", "status": "PASS" if passes else "FAIL", "effective_caption": text})
+        if not passes:
+            errors.append(f"character intro missing from first-use narration: {entity_name}")
+    intro_gate_report = {"status": "PASS" if intro_evidence and all(item["status"] == "PASS" for item in intro_evidence) else "FAIL", "source": "episode.entity_resolution_review.entities", "reviewed_characters": intro_evidence}
+    report = {"episode": spec["episode_number"], "title": spec["title"], "character_intro_gate": intro_gate_report, "timeline_runtime_seconds": tl["runtime_seconds"], "narration_runtime_seconds": round(narration_duration, 3), "video_runtime_seconds": round(video_duration, 3), "caption_count": len(caps), "caption_overlap_count": sum(1 for i in range(1, len(caps)) if caps[i]["start"] < caps[i-1]["end"] - 0.01), "scene_pauses_seconds": [{"from": tl["scenes"][i-1]["id"], "to": tl["scenes"][i]["id"], "seconds": tl["scenes"][i-1].get("measured_pause_after", tl["scenes"][i-1]["pause_after"]), "intended_seconds": tl["scenes"][i-1]["pause_after"]} for i in range(1, len(tl["scenes"]))], "source_integrity_classification": spec["source_integrity"]["classification"], "research_status": spec["source_integrity"]["research_status"], "auditory_playback": "not available to the agent; waveform, loudness, rendered-frame, and synchronization checks completed", "errors": errors, "status": "PASS" if not errors else "FAIL"}
     (epdir / "timing_qa_report.md").write_text("# Timing QA\n\n" + "\n".join(f"- **{k}:** {v}" for k, v in report.items() if k not in ("errors", "scene_pauses_seconds")) + "\n\n## Scene pauses\n" + "\n".join(f"- {x['from']} -> {x['to']}: {x['seconds']:.3f}s" for x in report["scene_pauses_seconds"]) + "\n\n## Errors\n" + ("\n".join(f"- {e}" for e in errors) if errors else "- None") + "\n", encoding="utf-8")
     (epdir / "qa_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
@@ -1459,6 +1529,8 @@ def ensure_episode(ep: int) -> tuple[dict[str, Any], Path]:
     spec = load_episode(path)
     errors = validate_spec(spec)
     if errors: raise RuntimeError("invalid episode: " + "; ".join(errors))
+    review_errors = validate_codex_script_review(spec, epdir)
+    if review_errors: raise RuntimeError("script sanity gate failed: " + "; ".join(review_errors))
     epdir.mkdir(parents=True, exist_ok=True)
     (epdir / "source.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (epdir / "assets").mkdir(exist_ok=True)
@@ -1468,7 +1540,7 @@ def ensure_episode(ep: int) -> tuple[dict[str, Any], Path]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode", type=int, default=1)
-    ap.add_argument("--stage", choices=["validate", "narration", "timeline", "captions", "render", "audio", "qa", "all"], default="all")
+    ap.add_argument("--stage", choices=["validate", "narration", "timeline", "captions", "render", "audio", "qa", "deliver", "all"], default="all")
     ap.add_argument("--drive-url")
     ap.add_argument("--drive-name")
     ap.add_argument("--drive-sha256")
@@ -1479,6 +1551,13 @@ def main() -> int:
     lifecycle = Lifecycle(epdir, args.episode, int(FEEDBACK_POLICY.get("lifecycle_monitoring", {}).get("heartbeat_interval_seconds", 60)))
     lifecycle.start()
     try:
+        if args.stage == "deliver":
+            lifecycle.phase("delivery", epdir / "final_vertical_1080x1920.mp4")
+            delivery = validate_delivery(epdir, args.drive_url, args.drive_name, args.drive_sha256, allow_delivery_phase=True)
+            if delivery["status"] != "PASS":
+                raise RuntimeError("delivery gate failed: " + "; ".join(delivery.get("errors", [])))
+            lifecycle.complete()
+            print(json.dumps(delivery, ensure_ascii=False, indent=2)); return 0
         if args.stage in ("narration", "timeline", "captions", "render", "audio", "qa", "all"):
             lifecycle.phase("narration")
             narration = build_narration(spec, epdir)
@@ -1498,12 +1577,9 @@ def main() -> int:
             result = qa(spec, epdir)
             if result["status"] != "PASS":
                 raise RuntimeError("QA failed: " + "; ".join(result.get("errors", [])))
-            lifecycle.phase("delivery", epdir / "final_vertical_1080x1920.mp4")
-            delivery = validate_delivery(epdir, args.drive_url, args.drive_name, args.drive_sha256, allow_delivery_phase=True)
-            if delivery["status"] != "PASS":
-                raise RuntimeError("delivery gate failed: " + "; ".join(delivery.get("errors", [])))
+            lifecycle.phase("awaiting_independent_reviews", epdir / "final_vertical_1080x1920.mp4")
             lifecycle.complete()
-            print(json.dumps(result, ensure_ascii=False, indent=2)); return 0
+            print(json.dumps({"qa": result, "next_step": "Spawn camera_pacing_agent and overall_gate_compliance_agent; after both reports pass, upload and run --stage deliver."}, ensure_ascii=False, indent=2)); return 0
         lifecycle.complete()
         return 0
     except Exception as exc:

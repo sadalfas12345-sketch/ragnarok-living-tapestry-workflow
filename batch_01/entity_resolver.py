@@ -16,7 +16,6 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "proper_name_catalog.json").read_text(encoding="utf-8-sig"))
 PRONUNCIATIONS = json.loads((ROOT / "pronunciation_lexicon.json").read_text(encoding="utf-8-sig"))
-INTRO_LEXICON = json.loads((ROOT / "character_intro_lexicon.json").read_text(encoding="utf-8-sig"))
 
 COMMON_NON_NAMES = {
     "What", "If", "The", "A", "An", "In", "On", "At", "But", "And", "Then",
@@ -34,14 +33,14 @@ COMMON_NON_NAMES = {
 
 
 def _canonical_known_names() -> set[str]:
-    return {str(x).casefold() for x in [*CATALOG.keys(), *PRONUNCIATIONS.keys(), *INTRO_LEXICON.keys()]}
+    return {str(x).casefold() for x in [*CATALOG.keys(), *PRONUNCIATIONS.keys()]}
 
 
 def find_name_candidates(text: str) -> list[str]:
     """Find likely names, including a new capitalized creature or person."""
     candidates: list[str] = []
     known = _canonical_known_names()
-    for name in [*CATALOG.keys(), *PRONUNCIATIONS.keys(), *INTRO_LEXICON.keys()]:
+    for name in [*CATALOG.keys(), *PRONUNCIATIONS.keys()]:
         if re.search(rf"\b{re.escape(str(name))}\b", text, re.IGNORECASE):
             candidates.append(str(name))
     # Mid-sentence capitalized words after an article or name-bearing verb are
@@ -106,29 +105,29 @@ def resolve_unknown(name: str, context: str) -> dict[str, str] | None:
     return None
 
 
-def audit_text(text: str) -> list[dict[str, str]]:
-    """Resolve every likely unknown name and return hard-gate findings."""
-    known = _canonical_known_names()
+def audit_text(text: str, reviewed_entities: list[dict[str, str]] | None = None) -> list[dict[str, str]]:
+    """Resolve likely names; accept only explicit episode-specific reviewer decisions."""
+    reviewed: dict[str, dict[str, str]] = {}
+    for item in reviewed_entities or []:
+        if not isinstance(item, dict) or str(item.get("status", "")).upper() != "PASS":
+            continue
+        names = [item.get("name", ""), *(item.get("aliases", []) if isinstance(item.get("aliases"), list) else [])]
+        for value in names:
+            key = re.sub(r"\s+", " ", str(value).strip().casefold())
+            key = re.sub(r"['’]s$", "", key)
+            if key:
+                reviewed[key] = item
     findings: list[dict[str, str]] = []
     for candidate in find_name_candidates(text):
         normalized = re.sub(r"['’]s$", "", candidate, flags=re.IGNORECASE)
-        if candidate.casefold() in known or normalized.casefold() in known or candidate.rstrip("s").casefold() in known:
+        reviewed_key = re.sub(r"\s+", " ", normalized.strip().casefold())
+        if reviewed_key in reviewed:
             continue
         match = re.search(rf"\b{re.escape(candidate)}\b", text, re.IGNORECASE)
-        if match:
-            left = text.rfind(".", 0, match.start()) + 1
-            right = text.find(".", match.end())
-            context = text[left:(len(text) if right < 0 else right + 1)].strip()
-        else:
-            context = text
-        # Never silently skip an unknown capitalized entity. The resolver may
-        # classify it as an ordinary word or a place, but that decision must
-        # come from the configured local reviewer rather than a heuristic.
-        resolved = resolve_unknown(candidate, context)
-        if not resolved:
-            findings.append({"name": candidate, "context": context, "reason": "no local resolver result"})
-        elif str(resolved.get("is_proper_name", "")).lower() not in {"true", "1", "yes"}:
-            continue
+        left = text.rfind(".", 0, match.start()) + 1 if match else 0
+        right = text.find(".", match.end()) if match else -1
+        context = text[left:(len(text) if right < 0 else right + 1)].strip()
+        findings.append({"name": candidate, "context": context, "reason": "missing episode-specific entity-review decision"})
     return findings
 
 
@@ -141,15 +140,24 @@ _legacy_find_name_candidates = find_name_candidates
 def find_name_candidates_expanded(text: str) -> list[str]:
     candidates = _legacy_find_name_candidates(text)
     patterns = (
-        r"\b(?:Lord|Lady|General|King|Queen|Prince|Princess|Official|Captain)\s+([A-Z][A-Za-z'-]{2,})",
-        r"\b(?:attacked|challenged|followed|carried|ordered|met|killed)\s+([A-Z][A-Za-z'-]{2,})",
-        r"(?<![.!?])\b([A-Z][A-Za-z'-]{2,})\b",
+        r"\b(?:Lord|Lady|General|King|Queen|Prince|Princess|Official|Captain)\s+([A-Z][\w’'-]{2,}(?:\s+[A-Z][\w’'-]{2,}){0,2})",
+        r"\b(?:attacked|challenged|followed|carried|ordered|met|killed|seized|married|named|called)\s+([A-Z][\w’'-]{2,}(?:\s+[A-Z][\w’'-]{2,}){0,2})",
+        r"(?<![.!?])\b([A-Z][\w’'-]{2,}(?:\s+[A-Z][\w’'-]{2,}){1,2})\b",
+        r"(?<![.!?])\b([A-Z][\w’'-]{2,})\b",
     )
     for pattern in patterns:
         for match in re.finditer(pattern, text):
             candidate = match.group(1).strip("'\"")
             if candidate not in COMMON_NON_NAMES and candidate.casefold() not in {x.casefold() for x in candidates}:
                 candidates.append(candidate)
+    # Keep complete multi-token names and do not also emit their pieces as
+    # separate candidates. This lets the reviewer decide each full entity
+    # without episode names being embedded in global code or a fixed catalog.
+    multiword_parts = [candidate.casefold().split() for candidate in candidates if len(candidate.split()) > 1]
+    candidates = [
+        candidate for candidate in candidates
+        if len(candidate.split()) > 1 or not any(candidate.casefold() in parts for parts in multiword_parts)
+    ]
     return list(dict.fromkeys(candidates))
 
 

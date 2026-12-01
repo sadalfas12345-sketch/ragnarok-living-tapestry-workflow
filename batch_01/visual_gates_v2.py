@@ -572,8 +572,49 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
                 errors.append(f"{contrast_policy.get('failure_message', 'adjacent scenes are visually too similar')}: {left['id']} -> {right['id']} diffs={pair_diffs}")
             adjacent_scene_audit.append({"from": left["id"], "to": right["id"], "sample_fractions": fractions, "mean_abs_diffs": pair_diffs, "distinct_sample_count": distinct})
 
+    camera_policy = POLICY.get("camera", {})
+    camera_metrics: list[dict[str, Any]] = []
+    if camera_policy.get("require_steady_scene_pacing", True):
+        for scene in scenes:
+            camera = scene.get("camera", {})
+            speed = float(camera.get("normalized_speed_per_second", 0.0))
+            axis = str(scene.get("travel_axis", "unknown"))
+            camera_metrics.append({
+                "scene": str(scene.get("id", "unknown")),
+                "axis": axis,
+                "pacing_model": camera.get("pacing_model"),
+                "normalized_speed_per_second": speed,
+                "opening_motion": "starts at scene boundary with no authored hold" if camera.get("pacing_model") == "linear_constant_velocity" else "unverified",
+            })
+            if camera.get("pacing_model") != "linear_constant_velocity":
+                errors.append(f"scene {scene.get('id')} does not use the required continuous constant-velocity camera path")
+            if speed <= 0:
+                errors.append(f"scene {scene.get('id')} camera path is static or has no measurable speed")
+            if speed > float(camera_policy.get("max_normalized_travel_per_second", 0.078)) + 1e-6:
+                errors.append(f"scene {scene.get('id')} camera speed exceeds the steady-pacing cap: {speed:.4f}")
+            duration = float(scene.get("end", 0)) - float(scene.get("start", 0))
+            motion_samples = [frame_bytes(video, float(scene["start"]) + min(duration * fraction, duration - 0.02)) for fraction in (0.02, 0.08, 0.14)]
+            early_diffs = [round(mean_abs_diff(motion_samples[i], motion_samples[i + 1]), 3) for i in range(len(motion_samples) - 1)]
+            camera_metrics[-1]["opening_frame_diffs"] = early_diffs
+            if any(diff < 0.35 for diff in early_diffs):
+                errors.append(f"scene {scene.get('id')} has a static or too-slow opening camera beat: {early_diffs}")
+        for axis in {str(scene.get("travel_axis", "unknown")) for scene in scenes}:
+            speeds = [m["normalized_speed_per_second"] for m in camera_metrics if m["axis"] == axis and m["normalized_speed_per_second"] > 0]
+            if len(speeds) > 1:
+                ratio = max(speeds) / min(speeds)
+                limit = float(camera_policy.get("max_scene_mean_rate_ratio_across_episode", 1.65))
+                if ratio > limit:
+                    errors.append(f"{axis} camera speed varies too much across scenes: ratio={ratio:.3f}, limit={limit:.3f}")
+    camera_pacing_report = {
+        "reviewer": "camera_pacing_gate",
+        "status": "FAIL" if any("camera " in error or "camera path" in error or "camera speed" in error or "camera beat" in error for error in errors) else "PASS",
+        "scenes": camera_metrics,
+        "cross_scene_consistency": "checked by travel axis",
+    }
+    (audit_dir / "camera_pacing_metrics.json").write_text(json.dumps(camera_pacing_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report = {
         "episode": epdir.name, "status": "PASS" if not errors else "FAIL", "errors": errors,
+        "camera_pacing_gate": camera_pacing_report,
         "warnings": warnings, "timeline_runtime_seconds": runtime, "video_runtime_seconds": round(actual_runtime, 3),
         "dimensions": [width, height], "video_bitrate": bitrate, "caption_count": len(captions), "line_artifact_review": line_report, "independent_agent_reports": agent_reports,
         "scene_visual_audit": scene_audit, "transition_audit": transition_audit,

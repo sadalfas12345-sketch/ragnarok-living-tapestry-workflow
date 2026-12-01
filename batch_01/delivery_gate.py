@@ -6,8 +6,12 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+
+POLICY_PATH = Path(__file__).resolve().parents[1] / "production_feedback_gates.json"
+POLICY = json.loads(POLICY_PATH.read_text(encoding="utf-8"))
 
 
 def sha256(path: Path) -> str:
@@ -18,15 +22,60 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def repository_worktree_fingerprint(repo_root: Path) -> str:
+    """Hash the reviewed production state, excluding reports written by reviewers."""
+    generated_reports = {"camera_pacing_review.json", "gate_compliance_review.json", "delivery_manifest.json"}
+    status = subprocess.run(
+        ["git", "-C", str(repo_root), "status", "--porcelain=v1", "--untracked-files=all"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    stable_status = []
+    for line in status.splitlines():
+        path = line[3:].split(" -> ")[-1].strip().strip('"')
+        if Path(path).name not in generated_reports:
+            stable_status.append(line)
+    diff = subprocess.run(
+        [
+            "git", "-C", str(repo_root), "diff", "--binary", "HEAD", "--", ".",
+            ":(exclude,glob)**/camera_pacing_review.json",
+            ":(exclude,glob)**/gate_compliance_review.json",
+            ":(exclude,glob)**/delivery_manifest.json",
+        ],
+        check=True, capture_output=True,
+    ).stdout
+    digest = hashlib.sha256("\n".join(stable_status).encode("utf-8") + diff)
+    untracked = subprocess.run(
+        ["git", "-C", str(repo_root), "ls-files", "--others", "--exclude-standard", "-z"],
+        check=True, capture_output=True,
+    ).stdout
+    for raw_path in untracked.split(b"\0"):
+        if not raw_path:
+            continue
+        rel_path = Path(raw_path.decode("utf-8", errors="surrogateescape"))
+        if rel_path.name in generated_reports:
+            continue
+        path = repo_root / rel_path
+        if path.is_file():
+            digest.update(str(rel_path).encode("utf-8", errors="surrogateescape"))
+            with path.open("rb") as handle:
+                for block in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(block)
+    return digest.hexdigest()
+
+
 def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None = None, drive_sha256: str | None = None, allow_delivery_phase: bool = False) -> dict:
     video = epdir / "final_vertical_1080x1920.mp4"
     srt = epdir / "Captions_final.srt"
     qa_path = epdir / "qa_report.json"
     visual_path = epdir / "visual_gates_audit" / "visual_gates_report.json"
     lifecycle_path = epdir / "lifecycle_status.json"
+    camera_review_path = epdir / str(POLICY.get("camera_pacing_review", {}).get("report_file", "camera_pacing_review.json"))
+    compliance_review_path = epdir / str(POLICY.get("overall_gate_compliance_review", {}).get("report_file", "gate_compliance_review.json"))
+    source_path = epdir / "source.json"
+    timeline_path = epdir / "timeline.json"
     errors: list[str] = []
 
-    for path in (video, srt, qa_path, visual_path, lifecycle_path):
+    for path in (video, srt, qa_path, visual_path, lifecycle_path, source_path, timeline_path, camera_review_path, compliance_review_path):
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"missing delivery artifact: {path.name}")
 
@@ -46,6 +95,85 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
     qa = read_json(qa_path, "timing QA")
     visual = read_json(visual_path, "visual gates report")
     lifecycle = read_json(lifecycle_path, "lifecycle status")
+    camera_review = read_json(camera_review_path, "camera pacing agent review")
+    compliance_review = read_json(compliance_review_path, "overall gate-compliance agent review")
+    source = read_json(source_path, "episode source")
+    timeline = read_json(timeline_path, "episode timeline")
+    local_hash = sha256(video) if video.exists() else None
+    source_hash = sha256(source_path) if source_path.exists() else None
+    timeline_hash = sha256(timeline_path) if timeline_path.exists() else None
+    script_captions = "\n".join(str(scene.get("caption", "")) for scene in source.get("scenes", []))
+    script_hash = hashlib.sha256(script_captions.encode("utf-8")).hexdigest() if script_captions else None
+    try:
+        repo_root = epdir.resolve().parents[2]
+        commit_sha = subprocess.run(["git", "-C", str(repo_root), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        worktree_sha = repository_worktree_fingerprint(repo_root)
+    except Exception:
+        commit_sha = ""
+        worktree_sha = ""
+    camera_review_policy = POLICY.get("camera_pacing_review", {})
+    if camera_review_policy.get("enabled", True):
+        for field in camera_review_policy.get("required_fields", []):
+            if field not in camera_review:
+                errors.append(f"camera pacing review is missing required field {field}")
+        if camera_review.get("reviewer_role") != camera_review_policy.get("reviewer_role", "camera_pacing_agent"):
+            errors.append("camera pacing review is missing the designated independent reviewer role")
+        if camera_review.get("status") != camera_review_policy.get("required_status", "PASS"):
+            errors.append("camera pacing agent did not PASS the final rendered movement")
+        if camera_review.get("video_sha256") != local_hash or camera_review.get("timeline_sha256") != timeline_hash:
+            errors.append("camera pacing review is stale for the current video or timeline")
+        if camera_review.get("repository_commit_sha") != commit_sha:
+            errors.append("camera pacing review is stale for the current repository commit")
+        if camera_review.get("repository_worktree_sha256") != worktree_sha:
+            errors.append("camera pacing review is stale for the current repository worktree")
+        if camera_review.get("opening_motion_verdict") != "PASS":
+            errors.append("camera pacing review lacks a passing opening-motion verdict")
+        if camera_review.get("cross_scene_verdict") != "PASS":
+            errors.append("camera pacing review lacks a passing cross-scene verdict")
+        scene_metrics = camera_review.get("scene_metrics", [])
+        if not isinstance(scene_metrics, list):
+            scene_metrics = []
+        reviewed_scenes = {str(item.get("scene_id", item.get("scene", ""))): item for item in scene_metrics if isinstance(item, dict)}
+        expected_scenes = {str(scene.get("id", "")) for scene in timeline.get("scenes", [])}
+        if not expected_scenes or set(reviewed_scenes) != expected_scenes:
+            errors.append("camera pacing review does not cover every timeline scene")
+        for scene_id, item in reviewed_scenes.items():
+            evidence = item.get("evidence", item.get("evidence_frames", []))
+            try:
+                speed = float(item.get("normalized_speed_per_second", 0))
+            except (TypeError, ValueError):
+                speed = 0
+            max_speed = float(POLICY.get("camera", {}).get("max_normalized_travel_per_second", 0.078))
+            if item.get("status") != "PASS":
+                errors.append(f"camera pacing review failed scene {scene_id}")
+            if not isinstance(evidence, list) or len(evidence) < 3:
+                errors.append(f"camera pacing review lacks three timestamp/frame evidence points for {scene_id}")
+            if speed <= 0 or speed > max_speed:
+                errors.append(f"camera pacing review has missing or out-of-policy measured speed for {scene_id}")
+    compliance_policy = POLICY.get("overall_gate_compliance_review", {})
+    if compliance_policy.get("enabled", True):
+        if compliance_review.get("reviewer_role") != compliance_policy.get("reviewer_role", "overall_gate_compliance_agent"):
+            errors.append("overall gate-compliance review is missing the designated independent reviewer role")
+        if compliance_review.get("status") != compliance_policy.get("report_status", "PASS"):
+            errors.append("overall gate-compliance agent did not PASS")
+        expected_hashes = {
+            "source_sha256": source_hash,
+            "script_sha256": script_hash,
+            "video_sha256": local_hash,
+            "repository_commit_sha": commit_sha,
+            "repository_worktree_sha256": worktree_sha,
+        }
+        for field, expected in expected_hashes.items():
+            if not expected or compliance_review.get(field) != expected:
+                errors.append(f"overall gate-compliance review has stale or missing {field}")
+        if compliance_policy.get("require_working_tree_reviewed", True) and compliance_review.get("working_tree_reviewed") is not True:
+            errors.append("overall gate-compliance reviewer did not attest to reviewing the working tree")
+        gate_checks = compliance_review.get("gate_checks", {})
+        for domain in compliance_policy.get("required_gate_domains", []):
+            item = gate_checks.get(domain) if isinstance(gate_checks, dict) else None
+            evidence = item.get("evidence") if isinstance(item, dict) else None
+            if not isinstance(item, dict) or item.get("status") != "PASS" or not isinstance(evidence, list) or not evidence or any(not isinstance(ref, str) or not ref.strip() for ref in evidence):
+                errors.append(f"overall gate-compliance review lacks PASS evidence for {domain}")
     if qa.get("status") != "PASS":
         errors.append("timing QA is not PASS")
     if visual.get("status") != "PASS":
@@ -57,7 +185,6 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
         errors.append("Drive URL is missing")
     if not drive_name:
         errors.append("uploaded Drive filename is missing")
-    local_hash = sha256(video) if video.exists() else None
     render_id = local_hash[:12] if local_hash else None
     expected_drive_name = f"{video.stem}_{render_id}{video.suffix}" if render_id else None
     if drive_name and render_id:
@@ -82,6 +209,8 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
         "srt": srt.name,
         "qa": qa_path.name,
         "visual_gates": visual_path.name,
+        "camera_pacing_review": camera_review_path.name,
+        "gate_compliance_review": compliance_review_path.name,
         "lifecycle": lifecycle_path.name,
         "drive_url": drive_url,
         "drive_filename": drive_name,

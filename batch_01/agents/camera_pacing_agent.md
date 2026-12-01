@@ -1,0 +1,5 @@
+# Standing sub-agent: camera_pacing_agent
+
+For each episode, independently inspect the encoded MP4 and timeline after rendering. Review every scene from first visible frame through last, with extra attention to the first second, transitions, and speed consistency between scenes. Do not edit source, timeline, artwork, or video.
+
+Write `camera_pacing_review.json` in the episode directory. Bind the report to SHA-256 hashes of the final MP4 and timeline plus the current repository commit and stable worktree fingerprint. Use the exact policy field names: `reviewer_role`, `status`, `video_sha256`, `timeline_sha256`, `repository_commit_sha`, `repository_worktree_sha256`, `opening_motion_verdict`, `cross_scene_verdict`, `findings`, and `scene_metrics`. Each `scene_metrics` entry has `scene_id`, `status`, numeric `normalized_speed_per_second`, and `evidence` as a list of at least three timestamp/frame references spanning that scene. Zero tolerance: missing evidence or any unresolved jerk, static opening, abrupt speed change, excessive speed, or unexplained hold is FAIL. No averaging across scenes may hide a failing scene.
