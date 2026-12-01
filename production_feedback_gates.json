@@ -897,6 +897,26 @@
     "hard_gate": true,
     "reviewer_role": "overall_gate_compliance_agent",
     "report_file": "gate_compliance_review.json",
+    "review_mode": "evidence_checklist",
+    "must_not_repeat_specialist_analysis": true,
+    "inspect_raw_artifacts_only_when": [
+      "specialist_report_missing",
+      "specialist_report_stale_or_hash_mismatch",
+      "evidence_missing_or_incomplete",
+      "specific_evidence_contradiction"
+    ],
+    "required_domain_reports": {
+      "script_and_story": ["script_quality_review.json"],
+      "dynamic_name_discovery_and_character_intros": ["entity_resolution_review.json", "qa_report.json"],
+      "source_and_name_spelling": ["entity_resolution_review.json", "script_quality_review.json"],
+      "culture_period_music_and_free_license": ["music_sources.json", "audio/audio_manifest.json"],
+      "camera_pacing": ["camera_pacing_review.json"],
+      "artwork_and_anatomy": ["visual_gates_audit/visual_gates_report.json", "visual_gates_audit/independent_agent_reports.json"],
+      "scene_progression_and_transitions": ["visual_gates_audit/visual_gates_report.json", "timeline.json"],
+      "audio_and_caption_timing": ["qa_report.json", "audio/audio_manifest.json", "Captions_final.srt"],
+      "no_runtime_padding": ["script_quality_review.json", "timeline.json", "audio/audio_manifest.json"],
+      "delivery_integrity": ["delivery_manifest.json"]
+    },
     "run_after": [
       "render",
       "automated_qa",
