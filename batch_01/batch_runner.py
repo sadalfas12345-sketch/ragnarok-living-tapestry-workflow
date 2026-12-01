@@ -1501,6 +1501,20 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
     for i, c in enumerate(caps, 1):
         out = audit / f"caption_{i:03d}.jpg"
         run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{min(c['start']+0.05, video_duration-0.05):.3f}", "-i", str(epdir / "final_vertical_1080x1920.mp4"), "-frames:v", "1", "-vf", "scale=180:320", str(out)])
+    try:
+        try:
+            from .visual_gates_v2 import gate_episode
+        except ImportError:
+            from batch_01.visual_gates_v2 import gate_episode
+        visual_gate_report = gate_episode(epdir, keep_audit=True)
+        if visual_gate_report.get("status") != "PASS":
+            findings = visual_gate_report.get("errors", [])
+            errors.extend(f"visual gate: {finding}" for finding in findings)
+            if not findings:
+                errors.append("visual gate did not PASS")
+    except Exception as exc:
+        visual_gate_report = {"status": "FAIL", "errors": [str(exc)]}
+        errors.append(f"visual gate could not complete: {exc}")
     intro_evidence = []
     prior_intro_captions: list[str] = []
     for index, scene_spec in enumerate(spec.get("scenes", [])):
@@ -1518,7 +1532,7 @@ def qa(spec: dict[str, Any], epdir: Path) -> dict[str, Any]:
         if not passes:
             errors.append(f"character intro missing from first-use narration: {entity_name}")
     intro_gate_report = {"status": "PASS" if intro_evidence and all(item["status"] == "PASS" for item in intro_evidence) else "FAIL", "source": "episode.entity_resolution_review.entities", "reviewed_characters": intro_evidence}
-    report = {"episode": spec["episode_number"], "title": spec["title"], "character_intro_gate": intro_gate_report, "timeline_runtime_seconds": tl["runtime_seconds"], "narration_runtime_seconds": round(narration_duration, 3), "video_runtime_seconds": round(video_duration, 3), "caption_count": len(caps), "caption_overlap_count": sum(1 for i in range(1, len(caps)) if caps[i]["start"] < caps[i-1]["end"] - 0.01), "scene_pauses_seconds": [{"from": tl["scenes"][i-1]["id"], "to": tl["scenes"][i]["id"], "seconds": tl["scenes"][i-1].get("measured_pause_after", tl["scenes"][i-1]["pause_after"]), "intended_seconds": tl["scenes"][i-1]["pause_after"]} for i in range(1, len(tl["scenes"]))], "source_integrity_classification": spec["source_integrity"]["classification"], "research_status": spec["source_integrity"]["research_status"], "auditory_playback": "not available to the agent; waveform, loudness, rendered-frame, and synchronization checks completed", "errors": errors, "status": "PASS" if not errors else "FAIL"}
+    report = {"episode": spec["episode_number"], "title": spec["title"], "character_intro_gate": intro_gate_report, "visual_gate_status": visual_gate_report.get("status", "FAIL"), "visual_gate_report": "visual_gates_audit/visual_gates_report.json", "timeline_runtime_seconds": tl["runtime_seconds"], "narration_runtime_seconds": round(narration_duration, 3), "video_runtime_seconds": round(video_duration, 3), "caption_count": len(caps), "caption_overlap_count": sum(1 for i in range(1, len(caps)) if caps[i]["start"] < caps[i-1]["end"] - 0.01), "scene_pauses_seconds": [{"from": tl["scenes"][i-1]["id"], "to": tl["scenes"][i]["id"], "seconds": tl["scenes"][i-1].get("measured_pause_after", tl["scenes"][i-1]["pause_after"]), "intended_seconds": tl["scenes"][i-1]["pause_after"]} for i in range(1, len(tl["scenes"]))], "source_integrity_classification": spec["source_integrity"]["classification"], "research_status": spec["source_integrity"]["research_status"], "auditory_playback": "not available to the agent; waveform, loudness, rendered-frame, and synchronization checks completed", "errors": errors, "status": "PASS" if not errors else "FAIL"}
     (epdir / "timing_qa_report.md").write_text("# Timing QA\n\n" + "\n".join(f"- **{k}:** {v}" for k, v in report.items() if k not in ("errors", "scene_pauses_seconds")) + "\n\n## Scene pauses\n" + "\n".join(f"- {x['from']} -> {x['to']}: {x['seconds']:.3f}s" for x in report["scene_pauses_seconds"]) + "\n\n## Errors\n" + ("\n".join(f"- {e}" for e in errors) if errors else "- None") + "\n", encoding="utf-8")
     (epdir / "qa_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
