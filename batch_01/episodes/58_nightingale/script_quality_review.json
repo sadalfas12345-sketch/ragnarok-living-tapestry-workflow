@@ -1,0 +1,28 @@
+{
+  "reviewer": "Codex",
+  "status": "PASS",
+  "script_sha256": "830ebc1502c6ab275425f9a6a4b3c1690384a65d44a41a18aa4a9065e158378c",
+  "hook_review": {
+    "reviewed_text": "What if a jeweled mechanical bird could copy every note, until the emperor needed a song no machine could make? The Nightingale is a fairy tale written by the Danish storyteller Hans Christian Andersen. In it, a living songbird moves everyone who visits the forest.",
+    "reason": "The hook presents a clear human choice, immediate loss, and the story's central conflict in plain spoken language."
+  },
+  "checks": {
+    "what_if_opening": "PASS",
+    "hook_natural_spoken_language": "PASS",
+    "hook_emotional_stakes_clear": "PASS",
+    "hook_grounded_in_scene": "PASS",
+    "no_confusing_spatial_metaphor": "PASS",
+    "source_provenance": "PASS",
+    "causal_sequence": "PASS",
+    "referents_clear": "PASS",
+    "dynamic_name_scan_and_first_use_intros": "PASS",
+    "folklore_variant_attributed": "PASS",
+    "historical_claims_distinguished_from_legend": "PASS",
+    "scene_visuals_match_action": "PASS",
+    "no_repeated_exposition": "PASS",
+    "no_meta_editorial_language": "PASS",
+    "no_runtime_padding": "PASS",
+    "hook_plain_spoken_imagery": "PASS",
+    "hook_clear_human_stakes": "PASS"
+  }
+}

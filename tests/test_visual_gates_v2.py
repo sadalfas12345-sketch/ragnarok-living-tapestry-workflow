@@ -44,6 +44,11 @@ class VisualGateUnitTests(unittest.TestCase):
         self.assertTrue(policy["hard_gate"])
         self.assertEqual(policy["required_positions"], ["opening", "middle", "ending"])
 
+    def test_multimodal_alignment_gate_is_hard(self):
+        policy = gates.POLICY["artwork"]["multimodal_visual_alignment_gate"]
+        self.assertTrue(policy["enabled"])
+        self.assertTrue(policy["hard_gate"])
+
     def test_provenance_gate_is_source_specific(self):
         self.assertEqual(gates.expected_provenance("Ancient Mesopotamia"), "mesopotamian mythology")
         self.assertEqual(gates.expected_provenance("Ancient Egypt"), "egyptian mythology")

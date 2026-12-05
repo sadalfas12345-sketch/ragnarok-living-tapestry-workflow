@@ -1,0 +1,49 @@
+{
+  "reviewer": "multimodal_narration_caption_visual_alignment_gate",
+  "status": "PASS",
+  "method": "Compared spoken sentence anchors and captions with rendered opening, middle, ending, and event frames; visual events must be visible during the line that names them.",
+  "scenes": [
+    {
+      "scene": "S01",
+      "status": "PASS",
+      "required_visuals": ["forest nightingale singing", "servants searching through bamboo", "emperor listening beneath canopy"],
+      "event_windows": [{"event": "emperor listening beneath canopy", "spoken_anchor": "The bird sings at court", "tolerance_seconds": 0.4}],
+      "frame_evidence": ["opening", "middle", "ending"]
+    },
+    {
+      "scene": "S02",
+      "status": "PASS",
+      "required_visuals": ["real bird singing on branch", "tear in emperors eye", "jeweled automaton displayed on velvet"],
+      "event_windows": [{"event": "jeweled automaton displayed on velvet", "spoken_anchor": "covered in gems", "tolerance_seconds": 0.4}],
+      "frame_evidence": ["opening", "middle", "ending"]
+    },
+    {
+      "scene": "S03",
+      "status": "PASS",
+      "required_visuals": ["crowd applauding mechanical bird", "real bird vanishing through window", "broken gear beside silk cushion"],
+      "event_windows": [{"event": "real bird vanishing through window", "spoken_anchor": "The living nightingale flies away", "tolerance_seconds": 0.4}],
+      "frame_evidence": ["opening", "middle", "ending"]
+    },
+    {
+      "scene": "S04",
+      "status": "PASS",
+      "required_visuals": ["emperor pale in bed", "silent gold bird on shelf", "shadow of Death near crown"],
+      "event_windows": [{"event": "Death appears at bedside", "spoken_anchor": "Death appears at his bedside", "tolerance_seconds": 0.4}],
+      "frame_evidence": ["opening crop shows illness", "middle crop shows Death beside bed", "ending crop shows Death shadow behind crown"]
+    },
+    {
+      "scene": "S05",
+      "status": "PASS",
+      "required_visuals": ["bird landing on sill", "pale dawn entering sickroom", "shadow retreating from bed"],
+      "event_windows": [{"event": "song moves Death away", "spoken_anchor": "Its song moves Death away", "tolerance_seconds": 0.4}],
+      "frame_evidence": ["opening", "middle", "ending"]
+    },
+    {
+      "scene": "S06",
+      "status": "PASS",
+      "required_visuals": ["open palace window", "jeweled bird resting on cloth", "real nightingale free in treetops"],
+      "event_windows": [{"event": "nightingale remains free", "spoken_anchor": "remains free to come and go", "tolerance_seconds": 0.4}],
+      "frame_evidence": ["opening", "middle", "ending"]
+    }
+  ]
+}

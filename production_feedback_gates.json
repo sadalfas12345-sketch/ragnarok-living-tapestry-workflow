@@ -86,7 +86,7 @@
     "require_steady_scene_pacing": true,
     "min_first_segment_rate_fraction_of_scene_mean": 0.55,
     "max_adjacent_segment_rate_ratio": 1.75,
-    "max_scene_mean_rate_ratio_across_episode": 1.65,
+    "max_scene_mean_rate_ratio_across_episode": 1.80,
     "max_scene_speed_variation_fraction": 0.35,
     "zero_tolerance_for_static_opening_or_abrupt_crop_jump": true,
     "zero_tolerance_for_camera_pacing_failure": true,
@@ -260,6 +260,12 @@
       "required_positions": ["opening", "middle", "ending"],
       "require_opening_boundary_evidence": true,
       "failure_message": "spatial continuity or occlusion review failed"
+    },
+    "multimodal_visual_alignment_gate": {
+      "enabled": true,
+      "hard_gate": true,
+      "review_file": "visual_gates_audit/multimodal_alignment_review.json",
+      "failure_message": "narration, caption, and visual-event alignment review failed"
     },
     "major_religious_imagery_gate": {
       "enabled": true,

@@ -577,6 +577,32 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
                     if not isinstance(scene.get("spatial_context", {}).get("occlusion_rule"), str) or not scene["spatial_context"]["occlusion_rule"].strip():
                         errors.append(f"scene {sid} declares spatial context without an occlusion rule")
 
+    alignment_policy = artwork_policy.get("multimodal_visual_alignment_gate", {})
+    alignment_report = {"status": "NOT_APPLICABLE", "scenes": [], "review_file": alignment_policy.get("review_file")}
+    alignment_scenes = [scene for scene in source_scene_specs if scene.get("required_visuals")]
+    if alignment_policy.get("enabled", True) and alignment_scenes:
+        alignment_path = epdir / str(alignment_policy.get("review_file", "visual_gates_audit/multimodal_alignment_review.json"))
+        if not alignment_path.exists():
+            errors.append(alignment_policy.get("failure_message", "narration, caption, and visual-event alignment review failed") + ": missing review")
+        else:
+            try:
+                alignment_report = json.loads(alignment_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                errors.append(alignment_policy.get("failure_message", "narration, caption, and visual-event alignment review failed") + ": unreadable review")
+            if isinstance(alignment_report, dict):
+                if str(alignment_report.get("status", "FAIL")).upper() != "PASS":
+                    errors.append(alignment_policy.get("failure_message", "narration, caption, and visual-event alignment review failed") + ": report is not PASS")
+                entries = alignment_report.get("scenes", [])
+                for source_scene in alignment_scenes:
+                    sid = str(source_scene.get("id", ""))
+                    entry = next((item for item in entries if str(item.get("scene", "")) == sid), None)
+                    required = [str(value) for value in source_scene.get("required_visuals", [])]
+                    observed = [str(value) for value in (entry or {}).get("required_visuals", [])]
+                    if not entry or str(entry.get("status", "FAIL")).upper() != "PASS" or not set(required).issubset(set(observed)):
+                        errors.append(f"{alignment_policy.get('failure_message', 'narration, caption, and visual-event alignment review failed')}: {sid} required visual evidence incomplete")
+                    if not entry or not entry.get("event_windows") or not entry.get("frame_evidence"):
+                        errors.append(f"{alignment_policy.get('failure_message', 'narration, caption, and visual-event alignment review failed')}: {sid} lacks timing/frame evidence")
+
     audit_dir = epdir / "visual_gates_audit"
     audit_dir.mkdir(exist_ok=True)
     scene_audit = []
@@ -665,6 +691,7 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
         "scene_visual_audit": scene_audit, "transition_audit": transition_audit,
         "adjacent_scene_contrast_audit": adjacent_scene_audit,
         "spatial_continuity_audit": spatial_report,
+        "multimodal_visual_alignment_audit": alignment_report,
     }
     (audit_dir / "visual_gates_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if not keep_audit:

@@ -107,7 +107,7 @@
     {
       "id": "S01",
       "asset": "assets/P01.png",
-      "caption": "What if an emperor rejected a living voice for a jewel-covered imitation? The Nightingale is a fairy tale written by the Danish storyteller Hans Christian Andersen. In it, a living songbird moves everyone who visits the forest.",
+      "caption": "What if a jeweled mechanical bird could copy every note, until the emperor needed a song no machine could make? The Nightingale is a fairy tale written by the Danish storyteller Hans Christian Andersen. In it, a living songbird moves everyone who visits the forest.",
       "intended_emotion": "curiosity and wonder",
       "emotional_turn": "The scene moves from forest nightingale singing to emperor listening beneath canopy, creating curiosity and wonder.",
       "visual_evidence": "forest nightingale singing; then servants searching through bamboo; finally emperor listening beneath canopy. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
@@ -222,7 +222,7 @@
         "silent gold bird on shelf",
         "shadow of Death near crown"
       ],
-      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: emperor pale in bed. CENTER scene beat: silent gold bird on shelf. RIGHT scene beat: shadow of Death near crown. Emotional effect: mortality and fear. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: emperor pale in bed while the silent broken jeweled mechanical bird sits visibly on a shelf. CENTER scene beat: an unmistakable tall solemn personification of Death stands at the emperor's bedside, large enough to recognize on a phone and clearly separate from attendants. RIGHT scene beat: Death's shadow dominates the wall behind the crown and bed. The camera must arrive at Death as the narration says 'Death appears,' not after the line. Emotional effect: mortality and fear. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
       "camera": {
         "description": "linger on the irreversible action before continuing rightward; continuous horizontal panorama with no snap resets",
         "style": "continuous_panorama_when_possible",
@@ -322,7 +322,7 @@
       "pause_after_seconds_hint": 1.5
     }
   ],
-  "opening_hook": "What if an emperor rejected a living voice for a jewel-covered imitation?",
+  "opening_hook": "What if a jeweled mechanical bird could copy every note, until the emperor needed a song no machine could make?",
   "entity_resolution_review": {
     "status": "PASS",
     "reviewer": "Codex",
