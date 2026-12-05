@@ -1,0 +1,39 @@
+{
+  "schema_version": "living_tapestries_distribution_v1",
+  "series": "Living Tapestries",
+  "language": "en",
+  "delivery": {
+    "google_drive": {"required": true, "verify_accessibility": true, "verify_complete": true, "verify_sha256": true},
+    "notification": {
+      "provider": "gmail",
+      "recipient": "indraxulix@gmail.com",
+      "subject_template": "Living Tapestries  Episode {episode_number}: {story_title}  Ready for Review",
+      "status": "Awaiting approval",
+      "one_per_successful_delivery": true,
+      "idempotency_key_template": "living-tapestries:episode:{episode_number}:delivery:{video_sha256}",
+      "sent_marker": "distribution_notification.json"
+    }
+  },
+  "content": {
+    "source_of_truth": "episode production input JSON",
+    "caption": {"language": "en", "must_begin_with": "What if", "include_story_title": true, "include_episode_number": true, "fields": ["opening_hook", "title", "episode_number"]},
+    "hashtags": {"count": 57, "required": ["#LivingTapestries"], "derive_from": ["title", "episode_number", "genre", "civilization", "source_integrity", "scenes"], "deduplicate": true}
+  },
+  "platforms": {
+    "tiktok": {
+      "skill": "toxicmeter-tiktok-publishing",
+      "account": "@toxicmeterdotcom",
+      "verify_account_before_publish": true,
+      "delivery": "direct",
+      "visibility": "PUBLIC_TO_EVERYONE",
+      "ai_generated_content_label": true,
+      "comments": true,
+      "duet": true,
+      "stitch": true,
+      "timezone": "Asia/Jakarta",
+      "approval_required": true,
+      "status_before_approval": "Awaiting approval",
+      "idempotency_key_template": "living-tapestries:tiktok:episode:{episode_number}:video:{video_sha256}"
+    }
+  }
+}

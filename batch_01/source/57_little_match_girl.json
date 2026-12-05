@@ -1,0 +1,313 @@
+{
+  "schema_version": "living_tapestry_story_v1",
+  "episode_number": 57,
+  "slug": "57_little_match_girl",
+  "title": "The Little Match Girl: Warmth That Would Not Last",
+  "series": "Living Tapestries â€” The Worldâ€™s Great Stories",
+  "genre": "Hans Christian Andersen fairy tale",
+  "historical_period": "Traditional setting of the named narrative; avoid unverified precision",
+  "civilization": "Hans Christian Andersen fairy tale",
+  "source_integrity": {
+    "primary_source_or_tradition": "Hans Christian Andersen The Little Match Girl, 1845 literary fairy tale",
+    "classification": "literary_retelling_or_traditional_legend",
+    "narration_style": "Original expressive retelling. Distinguish folklore, legend, literary fiction, and documented history; no invented events presented as verified history.",
+    "translation_policy": "New original paraphrase; do not reproduce copyrighted modern translations",
+    "research_status": "editorial_outline_needs_source_review_before_publication"
+  },
+  "historical_constraints": [
+    "Present this as a literary narrative or folklore, not established historical fact.",
+    "Respect variant traditions and avoid claiming a single definitive telling.",
+    "Avoid anachronistic clothing, materials, architecture and technology."
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "language": "en"
+  },
+  "runtime": {
+    "target_seconds_range": [
+      85,
+      135
+    ],
+    "timing_authority": "derive_from_final_narration_waveform",
+    "no_hardcoded_scene_times": true,
+    "allow_longer_for_natural_delivery": true,
+    "voice_speed_wpm_target": [
+      125,
+      145
+    ]
+  },
+  "image_reference": {
+    "path": "references/style_board.png",
+    "status": "GENERATE_BEFORE_RENDER",
+    "style_board_prompt": "Create one cohesive 3:1 horizontal six-beat visual development frieze for The Little Match Girl: Warmth That Would Not Last. Art direction: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters precisely locked: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. Tell a connected emotional progression across six narrative moments with readable facial expression, hands, silhouettes and physical consequences. Each scene is three sequential visual developments on one physical painted surface, museum-quality, accurate material culture, spacious lower 20% caption-safe band, no lines separating panels, no text, no watermarks, no generic fantasy poster, no photoreal actors.",
+    "art_style": "19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow",
+    "palette": "derive from this storyâ€™s named art tradition, not other episodes",
+    "character_design_lock": [
+      "poor young girl in oversized shawl and worn shoes",
+      "imagined grandmother older kind woman"
+    ],
+    "material_consistency": "all six scenes must appear painted on the same historically and culturally appropriate physical medium",
+    "do_not_reuse_ragnarok_norse_tapestry": true
+  },
+  "audio": {
+    "narrator": "one expressive storyteller with restrained emotional variation; natural human cadence, do not melodramatically shout",
+    "soundtrack_direction": "solo cello, light wind, distant church bell",
+    "music_licensing": {
+      "commercial_use": true,
+      "attribution_required": false,
+      "allow_attribution_if_explicitly_approved": true,
+      "source_files": "verify current track licensing and retain evidence before production",
+      "track_titles": "unassigned; select licensed tracks during production"
+    },
+    "dialogue": false,
+    "mix": {
+      "duck_music_on_speech": true,
+      "target_lufs": -14,
+      "max_true_peak_db": -1,
+      "music_relative_to_narration_db_start": -18,
+      "check_phone_speaker": true
+    }
+  },
+  "workflow": {
+    "renderer_repo": "https://github.com/sadalfas12345-sketch/ragnarok-living-tapestry-workflow",
+    "manifest_role": "authoritative_story_and_visual_intent",
+    "adapter_required": "read captions directly from scenes[].caption; do not rely on separate audio/Sxx.txt files",
+    "steps": [
+      "validate story JSON and factual claims",
+      "generate one style board first",
+      "generate six seamless horizontal panoramas H01â€“H06; adapt P01â€“P06 if existing legacy adapter still expects portrait paths",
+      "generate narration sentence by sentence from caption",
+      "compose one timeline.json from measured narration and explicit pauses",
+      "word-align captions to speech, no overlaps",
+      "render rightward panorama camera moves from the same timeline",
+      "build licensed soundtrack and SFX from same timeline",
+      "run audio-visual QA and deliver MP4, SRT, manifest"
+    ],
+    "outputs": [
+      "final_vertical_1080x1920.mp4",
+      "Captions_final.srt",
+      "timeline.json",
+      "music_sources.json",
+      "QC_report.md",
+      "references/style_board.png"
+    ],
+    "narration_source": "scenes[].caption (opening_hook metadata; do not narrate twice)"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "asset": "assets/P01.png",
+      "caption": "What if the only warmth a child could find came from lighting the things she was supposed to sell? In the fairy tale The Little Match Girl, Hans Christian Andersen, the Danish storyteller, tells of a child walking through a freezing city on New Year's Eve with matches nobody buys.",
+      "intended_emotion": "pity and unease",
+      "emotional_turn": "The scene moves from girl standing outside bright shop to unbought match bundles in hand, creating pity and unease.",
+      "visual_evidence": "girl standing outside bright shop; then bare feet on snow; finally unbought match bundles in hand. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Bare feet on snow",
+      "required_visuals": [
+        "girl standing outside bright shop",
+        "bare feet on snow",
+        "unbought match bundles in hand"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Little Match Girl: Warmth That Would Not Last. Art tradition: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters must match the style board exactly: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. LEFT scene beat: girl standing outside bright shop. CENTER scene beat: bare feet on snow. RIGHT scene beat: unbought match bundles in hand. Emotional effect: pity and unease. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "begin close on the intimate human detail, then reveal its consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "mystery_and_hook",
+        "instrumentation": "solo cello, light wind, distant church bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "ambient_place",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.45
+    },
+    {
+      "id": "S02",
+      "asset": "assets/P02.png",
+      "caption": "Through glowing windows she sees families eating and celebrating. She cannot bring home money, and she is afraid to return. The streets grow quieter as the night grows colder.",
+      "intended_emotion": "helplessness and dread",
+      "emotional_turn": "The scene moves from feast behind glass to empty frozen street, creating isolation and hunger.",
+      "visual_evidence": "feast behind glass; then girl shrinking beneath doorway; finally empty frozen street. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Girl shrinking beneath doorway",
+      "required_visuals": [
+        "feast behind glass",
+        "girl shrinking beneath doorway",
+        "empty frozen street"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Little Match Girl: Warmth That Would Not Last. Art tradition: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters must match the style board exactly: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. LEFT scene beat: feast behind glass. CENTER scene beat: girl shrinking beneath doorway. RIGHT scene beat: empty frozen street. Emotional effect: isolation and hunger. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "follow the decision through three connected spaces rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "rising_conflict",
+        "instrumentation": "solo cello, light wind, distant church bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "gesture_detail",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.65
+    },
+    {
+      "id": "S03",
+      "asset": "assets/P03.png",
+      "caption": "She strikes a match. For a moment, a warm stove appears before her. Then the flame dies, leaving dark stone and the wind that never stopped blowing.",
+      "intended_emotion": "brief relief shattered",
+      "emotional_turn": "The scene moves from match igniting close-up to extinguished wick against snow, creating brief relief shattered.",
+      "visual_evidence": "match igniting close-up; then imagined glowing stove; finally extinguished wick against snow. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Imagined glowing stove",
+      "required_visuals": [
+        "match igniting close-up",
+        "imagined glowing stove",
+        "extinguished wick against snow"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Little Match Girl: Warmth That Would Not Last. Art tradition: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters must match the style board exactly: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. LEFT scene beat: match igniting close-up. CENTER scene beat: imagined glowing stove. RIGHT scene beat: extinguished wick against snow. Emotional effect: brief relief shattered. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "move from close evidence into the wider consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "moral_decision",
+        "instrumentation": "solo cello, light wind, distant church bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "texture_environment",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.75
+    },
+    {
+      "id": "S04",
+      "asset": "assets/P04.png",
+      "caption": "More matches bring visions of a dinner and a beautiful Christmas tree. Each wonder disappears with its light. At last she sees her beloved grandmother, who is gone from the world.",
+      "intended_emotion": "wonder turning to longing",
+      "emotional_turn": "The scene moves from golden roast dinner illusion to grandmother opening arms, creating wonder turning to longing.",
+      "visual_evidence": "golden roast dinner illusion; then luminous decorated tree; finally grandmother opening arms. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Luminous decorated tree",
+      "required_visuals": [
+        "golden roast dinner illusion",
+        "luminous decorated tree",
+        "grandmother opening arms"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Little Match Girl: Warmth That Would Not Last. Art tradition: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters must match the style board exactly: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. LEFT scene beat: golden roast dinner illusion. CENTER scene beat: luminous decorated tree. RIGHT scene beat: grandmother opening arms. Emotional effect: wonder turning to longing. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "linger on the irreversible action before continuing rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "consequences",
+        "instrumentation": "solo cello, light wind, distant church bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "critical_event",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.8
+    },
+    {
+      "id": "S05",
+      "asset": "assets/P05.png",
+      "caption": "Terrified the vision will vanish, she lights the remaining matches. In the tale, she imagines her grandmother lifting her away from cold and suffering.",
+      "intended_emotion": "desperation and longing",
+      "emotional_turn": "The scene moves from many matches blazing in cupped hands to lights rising into snowy night, creating desperate comfort.",
+      "visual_evidence": "many matches blazing in cupped hands; then grandmother embracing child in vision; finally lights rising into snowy night. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Grandmother embracing child in vision",
+      "required_visuals": [
+        "many matches blazing in cupped hands",
+        "grandmother embracing child in vision",
+        "lights rising into snowy night"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Little Match Girl: Warmth That Would Not Last. Art tradition: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters must match the style board exactly: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. LEFT scene beat: many matches blazing in cupped hands. CENTER scene beat: grandmother embracing child in vision. RIGHT scene beat: lights rising into snowy night. Emotional effect: desperate comfort. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "hold the emotional turning point at the central section then move rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "climax",
+        "instrumentation": "solo cello, light wind, distant church bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "dramatic_hit",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.05
+    },
+    {
+      "id": "S06",
+      "asset": "assets/P06.png",
+      "caption": "In the morning, people find the girl dead in the corner. They see burned matches, not the visions. The story leaves the living to answer for a city that passed her without stopping.",
+      "intended_emotion": "grief and moral outrage",
+      "emotional_turn": "The scene moves from fallen burned matches to well-dressed pedestrians walking past, creating grief and moral outrage.",
+      "visual_evidence": "fallen burned matches; then small figure under shawl at dawn; finally well-dressed pedestrians walking past. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Small figure under shawl at dawn",
+      "required_visuals": [
+        "fallen burned matches",
+        "small figure under shawl at dawn",
+        "well-dressed pedestrians walking past"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Little Match Girl: Warmth That Would Not Last. Art tradition: 19th-century Danish social-realist oil painting, sooty blue, warm amber match flare, winter snow. Characters must match the style board exactly: poor young girl in oversized shawl and worn shoes; imagined grandmother older kind woman. LEFT scene beat: fallen burned matches. CENTER scene beat: small figure under shawl at dawn. RIGHT scene beat: well-dressed pedestrians walking past. Emotional effect: grief and moral outrage. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "pull through the final human detail to a wide closing tableau; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "resolution",
+        "instrumentation": "solo cello, light wind, distant church bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "fade_to_atmosphere",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.5
+    }
+  ],
+  "opening_hook": "What if the only warmth a child could find came from lighting the things she was supposed to sell?"
+}
+
+

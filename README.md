@@ -51,6 +51,25 @@ optional `requirements-workflow-viz.txt` enables LangGraph compilation for
 inspection; it does not replace the batch runner or execute production side
 effects.
 
+## Distribution handoff
+
+`distribution_profile.json` is the persistent, extensible distribution policy.
+The episode production input JSON is the source of truth for captions and
+hashtags. `batch_01/distribution.py` prepares review payloads without side
+effects.
+
+After all QA gates pass, the existing Google Drive integration uploads and
+verifies the finished MP4. The existing Gmail integration sends one review
+notification to `indraxulix@gmail.com`; the marker is written only after Gmail
+success so retries cannot send duplicates.
+
+Only after delivery and notification does the workflow present the TikTok
+review package. Use the existing ToxicMeter MCP skill, verify
+`@toxicmeterdotcom`, use Direct Publish and `PUBLIC_TO_EVERYONE`, enable the
+AI-generated-content label, request comments, Duet, and Stitch where permitted,
+and use Asia/Jakarta for scheduling. Explicit approval and TikTok consent
+declarations remain mandatory before any TikTok side effect.
+
 ## Audio rules
 
 - Narration timing is the master clock.

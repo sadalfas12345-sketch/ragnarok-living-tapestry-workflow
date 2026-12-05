@@ -25,6 +25,22 @@ For every episode, spawn two separate, read-only sub-agents after the render and
 
 Run the batch runner with `--stage qa`, spawn both agents, then upload and finish with `--stage deliver` plus the Drive URL, filename, and SHA-256. Both reports are hard delivery requirements. The delivery validator rejects absent, failed, incomplete, or stale reports. Reports bind to the episode source, caption script, timeline/video, repository commit, and working-tree fingerprint. The overall reviewer checks dynamic entity discovery and first-use character role intros, culture/period-specific music fit and free-use licensing, camera pacing, artwork/anatomy, story and wording, audio/timing, and no-padding rules. Missing evidence means FAIL.
 
+## Distribution and approval handoff
+
+After QA and independent review pass, deliver the finished video to Google
+Drive and verify accessibility, completeness, and hash match. Use
+`distribution_profile.json` and the actual episode production input JSON to
+prepare exactly 57 hashtags. Send one Gmail notification to
+`indraxulix@gmail.com` with the episode, title, Drive URL, duration, QA result,
+proposed TikTok text, and `Awaiting approval` status. Record the idempotency
+marker only after Gmail reports success.
+
+Then stop for explicit user approval. The review package must show
+`@toxicmeterdotcom`, Direct Publish, public visibility, AI-generated-content
+label, comments/Duet/Stitch where permitted, Asia/Jakarta timezone, and required
+TikTok consent declarations. Do not upload, submit, schedule, or publish through
+ToxicMeter before approval. Use the existing ToxicMeter MCP skill only.
+
 ## Gate execution types
 
 Every enabled hard gate fails closed. “Deterministic” means code applies fixed rules; “agentic” means a reviewer supplies the judgment and code validates its evidence; “hybrid” requires both. The current policy maps as follows:
