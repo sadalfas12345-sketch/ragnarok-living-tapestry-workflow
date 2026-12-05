@@ -731,6 +731,7 @@
     "culture_period_fit_required_fields": [
       "culture",
       "period_or_era",
+      "mood",
       "sound_palette",
       "fit_rationale"
     ],

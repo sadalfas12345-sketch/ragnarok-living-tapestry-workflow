@@ -38,4 +38,4 @@ Run `python -m batch_01.batch_runner --episode N --stage qa`, then spawn both ag
 
 Character-intro review is episode-dynamic: inspect all names from the current story, classify the names and false-positive candidates in `entity_resolution_review.entities`, and give every character a short role intro. The runner uses only this episode-reviewed data. No fixed character-name intro lexicon may satisfy the gate.
 
-Music must include a free-use license source and an episode-level `audio.culture_period_fit` record naming the culture, period/era, sound palette, and fit rationale. Vibe-based selection is allowed; claims of historical authenticity require source evidence.
+Music must include a free-use license source and an episode-level `audio.culture_period_fit` record naming the culture, period/era, mood, sound palette, and fit rationale. Vibe-based selection is allowed; claims of historical authenticity require source evidence.
