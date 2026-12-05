@@ -112,7 +112,11 @@ def select_track(spec: dict[str, Any], repo_root: Path, used_titles: set[str] | 
     fit = spec.get("audio", {}).get("culture_period_fit", {})
     return {
         "profile": "auto_" + str(spec.get("slug", spec.get("title", "episode"))).lower().replace(" ", "_") + "_" + _sha256(selected["path"])[:8],
-        "track": selected,
+        "track": {
+            **selected,
+            "license_name": "Mixkit Stock Music Free License",
+            "source_url": selected.get("url", ""),
+        },
         "music_fit": {
             "culture": fit.get("culture", spec.get("civilization", "")),
             "period": fit.get("period_or_era", spec.get("historical_period", "")),
