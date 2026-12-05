@@ -11,7 +11,7 @@ of truth. Do not infer missing requirements from an older chat session.
 2. Preserve the existing input schema and run the production pipeline.
 3. Run the full QA stage. This includes narration, wording, grammar, natural
    speech, story specificity, entity resolution, character introductions,
-   camera pacing, artwork/anatomy, music culture/period fit, music licensing,
+   camera pacing, artwork/anatomy, music culture/period/mood fit, music licensing,
    captions, audio, timing, visual gates, and delivery integrity.
 4. Spawn the two required read-only reviewers and require both reports to PASS:
    `camera_pacing_review.json` and `gate_compliance_review.json`.
