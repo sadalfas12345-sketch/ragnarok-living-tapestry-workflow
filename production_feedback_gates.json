@@ -723,6 +723,8 @@
     ],
     "require_json_direction_evidence": true,
     "require_scene_cue_coverage": true,
+    "require_culture_period_mood_fit": true,
+    "required_fit_fields": ["culture", "period", "mood", "instrumentation", "selection_basis"],
     "require_license_and_presence_gate": true,
     "failure_message": "music must have free-use license evidence and an independently reviewed culture-, period-, and vibe-fit record",
     "require_free_video_license_evidence": true,
@@ -736,7 +738,10 @@
       "fit_rationale"
     ],
     "allow_vibe_based_fit": true,
-    "forbid_claiming_historical_authenticity_without_sources": true
+    "forbid_claiming_historical_authenticity_without_sources": true,
+    "require_dynamic_selection": true,
+    "required_selection_mode": "dynamic_input_and_waveform",
+    "require_waveform_assessment": true
   },
   "delivery_integrity": {
     "require_timeline_asset_paths_exist": true,

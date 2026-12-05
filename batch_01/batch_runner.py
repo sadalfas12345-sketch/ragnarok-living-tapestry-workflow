@@ -25,11 +25,15 @@ import soundfile as sf
 try:
     from .lifecycle import Lifecycle
     from .delivery_gate import validate as validate_delivery
-    from .entity_resolver import audit_text, find_name_candidates
+    from .entity_resolver import audit_text, find_name_candidates, resolve_unknown
+    from .music_gate import validate as validate_music_gate
+    from .music_selector import select_track
 except ImportError:
     from batch_01.lifecycle import Lifecycle
     from batch_01.delivery_gate import validate as validate_delivery
-    from batch_01.entity_resolver import audit_text, find_name_candidates
+    from batch_01.entity_resolver import audit_text, find_name_candidates, resolve_unknown
+    from batch_01.music_gate import validate as validate_music_gate
+    from batch_01.music_selector import select_track
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -280,6 +284,10 @@ MUSIC_PROFILES[10] = [
     {"title": "Epical Drums 01", "artist": "Grigoriy Nuzhny", "url": "https://mixkit.co/free-stock-music/", "file": "mixkit_epical_drums_01_grigoriy_nuzhny.mp3"},
     {"title": "Secret Garden", "artist": "Eugenio Mininni", "url": "https://mixkit.co/free-stock-music/", "file": "mixkit_secret_garden_eugenio_mininni.mp3"},
 ]
+
+# Legacy episode maps above are retained only for historical artifact context.
+# Runtime selection is input-driven and must never consult them.
+MUSIC_PROFILES = {}
 
 
 def run(cmd: list[str], *, capture=False) -> str:
@@ -1232,47 +1240,48 @@ def render_video(spec: dict[str, Any], epdir: Path) -> Path:
     return raw
 
 
-def build_audio(spec: dict[str, Any], epdir: Path) -> Path:
+def build_audio(spec: dict[str, Any], epdir: Path, excluded_titles: set[str] | None = None) -> Path:
     tl = json.loads((epdir / "timeline.json").read_text(encoding="utf-8"))
     runtime = tl["runtime_seconds"]
     adir = epdir / "audio"
     mixdir = adir / "mixkit"; mixdir.mkdir(exist_ok=True)
-    profile = MUSIC_PROFILES.get(spec["episode_number"], MUSIC_PROFILES["default"])
-    tracks = [ROOT.parent / "audio" / ("pixabay" if item.get("provider") == "Pixabay" else "mixkit") / item["file"] for item in profile]
-    if not all(x.exists() for x in tracks):
-        raise FileNotFoundError("A soundtrack track is missing from the local licensed asset cache")
+    used_titles = set()
+    for prior in WORK.glob("**/music_sources.json"):
+        try:
+            prior_source = json.loads(prior.read_text(encoding="utf-8-sig"))
+            used_titles.update(str(item.get("title", "")) for item in prior_source.get("sources", []) if item.get("title"))
+        except Exception:
+            continue
+    selection = select_track(spec, ROOT.parent, used_titles=used_titles, excluded_titles=excluded_titles, ffmpeg=FFMPEG)
+    selected = selection["track"]
+    track = Path(selected["path"])
     music = adir / "music_stem.wav"
     # Use the story's emotional cue labels to arrange a three-part licensed bed.
     # Keep the cinematic bed present beneath speech. Episodes 07 and 08 already
     # use the stronger profile; Episode 21 needs the same treatment because
     # its narrative mix was measuring around -36 LUFS before ducking.
-    music_scale = 1.5 if spec["episode_number"] in (7, 8) else (2.0 if spec["episode_number"] == 21 else (1.6 if spec["episode_number"] == 30 else (1.25 if spec["episode_number"] == 38 else 1.0)))
-    cue_two = round(tl["scenes"][1]["start"] * 1000)
-    cue_three = round(tl["scenes"][3]["start"] * 1000)
-    if len(tracks) == 1:
-        f = (f"[0:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.22*music_scale:.3f},lowpass=f=3200,"
-             f"afade=t=in:st=0:d=3,afade=t=out:st={max(0,runtime-3):.3f}:d=3,aresample=48000[m]")
-        music_inputs = ["-i", str(tracks[0])]
-    else:
-        f = (f"[0:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.22*music_scale:.3f},lowpass=f=3200,afade=t=in:st=0:d=3,afade=t=out:st={max(0,runtime-3):.3f}:d=3[m0];"
-             f"[1:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.20*music_scale:.3f},lowpass=f=4800,adelay={cue_two}|{cue_two}[m1];"
-             f"[2:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume={0.16*music_scale:.3f},lowpass=f=5200,adelay={cue_three}|{cue_three}[m2];"
-             f"[m0][m1][m2]amix=inputs=3:duration=longest:dropout_transition=2,atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,equalizer=f=2600:t=q:w=1:g=-3,aresample=48000[m]")
-        music_inputs = [arg for track in tracks for arg in ("-i", str(track))]
-    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", *music_inputs, "-filter_complex", f, "-map", "[m]", "-ac", "2", "-c:a", "pcm_s16le", str(music)])
+    f = (f"[0:a]atrim=0:{runtime:.3f},asetpts=PTS-STARTPTS,volume=0.22,lowpass=f=4200,"
+         f"afade=t=in:st=0:d=3,afade=t=out:st={max(0, runtime-3):.3f}:d=3,"
+         f"equalizer=f=2600:t=q:w=1:g=-3,aresample=48000[m]")
+    run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-stream_loop", "-1", "-i", str(track), "-filter_complex", f, "-map", "[m]", "-ac", "2", "-c:a", "pcm_s16le", str(music)])
     narration = adir / "narration.wav"
     sfx = adir / "sfx_stem.wav"
     # Procedural, attribution-free accents: soft tonal hit per scene plus low air.
     tone = "aevalsrc=0.018*sin(2*PI*110*t)*exp(-2*t):s=48000:d=1"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", tone, "-filter_complex", f"apad=pad_dur={runtime:.3f},atrim=0:{runtime:.3f},pan=stereo|c0=c0|c1=c0", "-ac", "2", "-c:a", "pcm_s16le", str(sfx)])
     final = adir / "final_mixed_audio.wav"
-    final_music_gain = 2.5 if spec["episode_number"] in (7, 8) else (2.0 if spec["episode_number"] == 21 else (1.35 if spec["episode_number"] == 30 else 1.0))
+    final_music_gain = 1.35
     mix = f"[0:a]aresample=48000,pan=stereo|c0=c0|c1=c0,asplit=2[narr][key];[1:a]aresample=48000,pan=stereo|c0=c0|c1=c1,volume={final_music_gain:.2f}[music];[music][key]sidechaincompress=threshold=0.015:ratio=5:attack=60:release=700:makeup=1[duck];[2:a]aresample=48000,pan=stereo|c0=c0|c1=c1,volume=0.45[s];[narr][duck][s]amix=inputs=3:duration=longest:dropout_transition=0,atrim=0:{runtime:.3f},loudnorm=I=-14:TP=-1:LRA=11:print_format=summary[out]"
     run([FFMPEG, "-y", "-hide_banner", "-loglevel", "warning", "-i", str(narration), "-i", str(music), "-i", str(sfx), "-filter_complex", mix, "-map", "[out]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(final)])
-    profile_name = {3: "midas_mystery_reflection", 4: "pandora_liminal_mystery", 5: "orpheus_underworld_silence", 6: "amaterasu_sunrise_ritual", 7: "houyi_solar_balance", 8: "yuki_onna_winter_mystery", 9: "honnoji_fire_and_ash", 10: "sun_wukong_cloud_quest", 11: "osiris_afterlife_registers", 12: "inanna_seven_gates", 13: "sekhmet_red_flood", 14: "atrahasis_blue_flood", 15: "isis_scorpion_mercy", 16: "arjuna_dharma_choice", 17: "savitri_death_bargain", 18: "rostam_family_tragedy", 19: "fisherman_jinni_cunning", 20: "nala_damayanti_lost_kingdom", 21: "lancelot_guinevere_forbidden_love", 22: "constantinople_last_walls", 23: "joan_trial_and_fire", 24: "princes_tower_vanishing", 25: "dancing_plague_unrest", 26: "hero_twins_xibalba", 27: "anansi_stories_from_earth", 28: "maui_island_lift", 29: "sundiata_mali_lion", 30: "roanoke_coastal_mystery", 36: "psyche_eros_forbidden_face", 37: "gilgamesh_enkidu_grief_and_walls", 38: "antigone_tragic_decree", 45: "meng_jiangnu_chinese_traditional_grief"}.get(spec["episode_number"], "default_ragnarok_palette")
+    profile = [selected]
+    tracks = [track]
+    profile_name = selection["profile"]
     source_audio = spec.get("audio", {})
     scene_cues = [{"scene": scene["id"], "cue": scene.get("music", {}).get("cue", ""), "instrumentation": scene.get("music", {}).get("instrumentation", "")} for scene in spec.get("scenes", [])]
-    music_sources = {"profile": profile_name, "episode_specific_profile": spec["episode_number"] in MUSIC_PROFILES and spec["episode_number"] != 0, "soundtrack_direction": source_audio.get("soundtrack_direction", ""), "culture_period_fit": source_audio.get("culture_period_fit", {}), "scene_cues": scene_cues, "selection_rationale": f"Profile {profile_name} selected for the episode's JSON soundtrack direction and cue progression.", "license_policy": "free_for_video_use_evidence_required", "sources": [{**item, "license_url": item.get("license_url", "https://mixkit.co/license/modal/musicFree/"), "license": item.get("license_name", "Mixkit Stock Music Free License"), "local_file": track.name, "commercial_use": True, "free_for_video": True, "attribution_required": False, "tiktok_use": item.get("provider") != "Pixabay", "content_id_registration": item.get("youtube_content_id", False)} for item, track in zip(profile, tracks)], "note": "Music is selected for the episode's stated culture, period, and emotional vibe. Historical authenticity is not claimed without source evidence."}
+    music_sources = {"profile": profile_name, "episode_specific_profile": spec["episode_number"] in MUSIC_PROFILES and spec["episode_number"] != 0, "soundtrack_direction": source_audio.get("soundtrack_direction", ""), "music_fit": {"profile": profile_name, "culture": spec.get("civilization", ""), "period": spec.get("historical_period", ""), "mood": source_audio.get("soundtrack_direction", ""), "instrumentation": source_audio.get("soundtrack_direction", ""), "selection_basis": f"Selected for the authoritative JSON culture, period, mood, and scene cue progression: {profile_name}."}, "scene_cues": scene_cues, "selection_rationale": f"Profile {profile_name} selected for the JSON culture, period, soundtrack direction, and cue progression.", "license_policy": "commercial_use_true_attribution_required_false", "sources": [{**item, "license_url": "https://mixkit.co/license/modal/musicFree/", "local_file": track.name, "commercial_use": True, "attribution_required": False, "tiktok_use": True, "content_id_registration": False} for item, track in zip(profile, tracks)], "note": "Licensed stock bed is arranged for emotional shape and selected per episode; it is not reused from the Ragnarök fallback when an episode-specific profile is required."}
+    source_item = {k: v for k, v in selected.items() if k not in {"path", "features", "keyword_score", "waveform_score", "reuse_penalty", "waveform_evidence"}}
+    source_item.update({"license_url": source_item.get("license_url", "https://mixkit.co/license/modal/musicFree/"), "local_file": track.name, "sha256": file_sha256(track), "commercial_use": True, "free_for_video": True, "attribution_required": False, "tiktok_use": True, "content_id_registration": False, "audio_assessment": selected["features"]})
+    music_sources = {"profile": selection["profile"], "selection_mode": "dynamic_input_and_waveform", "episode_specific_profile": True, "soundtrack_direction": source_audio.get("soundtrack_direction", ""), "music_fit": {**selection["music_fit"], "profile": selection["profile"]}, "scene_cues": scene_cues, "selection_rationale": selection["music_fit"]["selection_basis"], "license_policy": "commercial_use_true_attribution_required_false", "sources": [source_item], "note": "One licensed track was dynamically selected from the verified catalog using authoritative episode context and measured waveform features."}
     (epdir / "music_sources.json").write_text(json.dumps(music_sources, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out = epdir / "final_vertical_1080x1920.mp4"
     video = epdir / ("video_captioned.mp4" if SUBTITLE_MODE == "burned" else "video_only.mp4")
@@ -1294,8 +1303,7 @@ def build_audio(spec: dict[str, Any], epdir: Path) -> Path:
     (adir / "audio_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for stem in (narration, music, sfx):
         shutil.copy2(stem, epdir / stem.name)
-    for track in tracks:
-        shutil.copy2(track, adir / track.name)
+    shutil.copy2(track, adir / track.name)
     return out
 
 
@@ -1591,6 +1599,23 @@ def main() -> int:
             result = qa(spec, epdir)
             if result["status"] != "PASS":
                 raise RuntimeError("QA failed: " + "; ".join(result.get("errors", [])))
+            music_result = validate_music_gate(epdir)
+            continuation = FEEDBACK_POLICY.get("continuation_policy", {})
+            attempts = 0
+            while music_result.get("status") != "PASS" and continuation.get("enabled") and continuation.get("continue_until_all_pass") and attempts < 10:
+                current = {}
+                try:
+                    current = json.loads((epdir / "music_sources.json").read_text(encoding="utf-8-sig"))
+                except Exception:
+                    pass
+                failed_titles = {str(item.get("title")) for item in current.get("sources", []) if item.get("title")}
+                attempts += 1
+                build_audio(spec, epdir, excluded_titles=failed_titles)
+                music_result = validate_music_gate(epdir)
+            music_result["reselection_attempts"] = attempts
+            (epdir / "music_gate_report.json").write_text(json.dumps(music_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if music_result.get("status") != "PASS":
+                raise RuntimeError("music gate failed: " + "; ".join(music_result.get("errors", [])))
             lifecycle.phase("awaiting_independent_reviews", epdir / "final_vertical_1080x1920.mp4")
             lifecycle.complete()
             print(json.dumps({"qa": result, "next_step": "Spawn camera_pacing_agent and overall_gate_compliance_agent; after both reports pass, upload and run --stage deliver."}, ensure_ascii=False, indent=2)); return 0

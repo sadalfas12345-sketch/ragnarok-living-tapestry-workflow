@@ -68,8 +68,14 @@ def validate(artifact_dir: Path) -> dict[str, Any]:
     story_audio = story.get("audio", {}) if isinstance(story, dict) else {}
     direction = str(story_audio.get("soundtrack_direction", "")).strip()
     profile = str(source.get("profile", "")).strip()
+    if music_policy.get("require_dynamic_selection"):
+        expected_mode = str(music_policy.get("required_selection_mode", "")).strip()
+        if str(source.get("selection_mode", "")).strip() != expected_mode:
+            errors.append(f"music selection mode is not dynamic: {source.get('selection_mode', '<missing>')}")
+    fit = source.get("music_fit", {}) if isinstance(source.get("music_fit", {}), dict) else {}
     result["checks"]["profile"] = profile
     result["checks"]["json_soundtrack_direction"] = direction
+    result["checks"]["music_fit"] = fit
     if music_policy.get("require_episode_specific_profile"):
         rejected = {str(x).lower() for x in music_policy.get("reject_generic_fallback_profiles", [])}
         if not profile or profile.lower() in rejected:
@@ -85,6 +91,13 @@ def validate(artifact_dir: Path) -> dict[str, Any]:
             errors.append("music_sources.json soundtrack_direction disagrees with source.json")
         if not source.get("selection_rationale"):
             errors.append("music_sources.json is missing selection_rationale")
+    if music_policy.get("require_culture_period_mood_fit"):
+        for field in music_policy.get("required_fit_fields", []):
+            value = str(fit.get(field, "")).strip()
+            if not value:
+                errors.append(f"music_sources.json music_fit is missing {field}")
+        if fit.get("profile") and str(fit.get("profile")).strip().lower() != profile.lower():
+            errors.append("music_sources.json music_fit profile disagrees with profile")
     if music_policy.get("require_scene_cue_coverage"):
         expected_cues = [scene.get("music", {}) for scene in story.get("scenes", []) if isinstance(scene, dict)]
         actual_cues = source.get("scene_cues", [])
@@ -115,6 +128,11 @@ def validate(artifact_dir: Path) -> dict[str, Any]:
             errors.append(f"{label} is not verified for TikTok use")
         if item.get("content_id_registration") is not False:
             errors.append(f"{label} has no explicit prohibition on Content ID registration")
+        if music_policy.get("require_waveform_assessment"):
+            assessment = item.get("audio_assessment")
+            required_measurements = ("duration_seconds", "rms", "peak", "spectral_centroid_hz", "dynamic_range_db", "quiet_ratio")
+            if not isinstance(assessment, dict) or any(key not in assessment for key in required_measurements):
+                errors.append(f"{label} is missing measured waveform assessment")
         local = artifact_dir / "audio" / str(item.get("local_file", ""))
         if not local.exists():
             errors.append(f"{label} local audio is missing: {local.name}")
