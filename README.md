@@ -63,9 +63,13 @@ hashtags. `batch_01/distribution.py` prepares review payloads without side
 effects.
 
 After all QA gates pass, the existing Google Drive integration uploads and
-verifies the finished MP4. The existing Gmail integration sends one review
-notification to `indraxulix@gmail.com`; the marker is written only after Gmail
-success so retries cannot send duplicates.
+verifies the finished MP4. The workflow must then email the verified video
+Drive URL and final filename to `indraxulix@gmail.com`; this is a required
+delivery step, not an optional review notification. Build the email with
+`build_video_delivery_email` in `batch_01.distribution`, and write the
+notification marker only after Gmail confirms success so retries cannot send
+duplicates. Commit-summary emails are separate and never substitute for the
+video-link email.
 
 Only after delivery and notification does the workflow present the TikTok
 review package. Use the existing ToxicMeter MCP skill, verify

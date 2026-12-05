@@ -77,5 +77,19 @@ def notification_sent(episode_dir: str | Path, key: str) -> bool:
 def notification_marker(key: str, message_id: str = "") -> dict[str, str]:
     return {"status": "sent", "idempotency_key": key, "provider": "gmail", "message_id": message_id}
 
+def build_video_delivery_email(source: dict[str, Any], drive_url: str, filename: str = "") -> dict[str, str]:
+    """Build the mandatory Gmail handoff containing the verified Drive video URL."""
+    url = str(drive_url).strip()
+    if not url.startswith("https://drive.google.com/"):
+        raise ValueError("A verified Google Drive URL is required for video delivery email")
+    episode = int(source["episode_number"])
+    title = str(source["title"]).strip()
+    name_line = f"\nFilename: {filename}" if filename else ""
+    return {
+        "to": "indraxulix@gmail.com",
+        "subject": f"Living Tapestries Episode {episode} video",
+        "body": f"Episode {episode} is ready: {title}\n\n{url}{name_line}\n",
+    }
+
 def source_digest(source: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(source, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()

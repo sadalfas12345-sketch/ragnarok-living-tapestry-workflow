@@ -1,6 +1,6 @@
 import json
 
-from batch_01.distribution import build_review_payload, load_profile, notification_sent
+from batch_01.distribution import build_review_payload, build_video_delivery_email, load_profile, notification_sent
 
 def test_profile_requires_57_hashtags():
     profile = load_profile()
@@ -22,3 +22,9 @@ def test_sent_marker_is_idempotent(tmp_path):
     assert not notification_sent(tmp_path, key)
     (tmp_path / "distribution_notification.json").write_text(json.dumps({"status": "sent", "idempotency_key": key}), encoding="utf-8")
     assert notification_sent(tmp_path, key)
+
+def test_video_delivery_email_contains_drive_url():
+    source = {"episode_number": 58, "title": "The Nightingale"}
+    email = build_video_delivery_email(source, "https://drive.google.com/file/d/abc/view", "episode58.mp4")
+    assert email["to"] == "indraxulix@gmail.com"
+    assert "https://drive.google.com/file/d/abc/view" in email["body"]

@@ -36,6 +36,8 @@ After rendering and automated visual/audio checks, the orchestrator must spawn t
 
 Run `python -m batch_01.batch_runner --episode N --stage qa`, then spawn both agents before upload. After their reports PASS, upload and run `python -m batch_01.batch_runner --episode N --stage deliver --drive-url URL --drive-name NAME --drive-sha256 SHA256`. Missing reports, stale hashes, any non-PASS domain, missing evidence, or a report that does not cover every scene/gate blocks delivery. The Python delivery validator enforces the report schema and hash bindings; the orchestrator is responsible for spawning the independent agents.
 
+After Drive upload, verify the returned file metadata and URL. Sending the verified video URL to `indraxulix@gmail.com` is mandatory for every successful video delivery, not optional review notification. Build the message with `build_video_delivery_email` in `batch_01.distribution`, send it through the Gmail integration, and write `distribution_notification.json` only after Gmail confirms success. The email must contain the Drive video URL and final filename. A commit summary email is separate and never substitutes for the video-link email.
+
 Character-intro review is episode-dynamic: inspect all names from the current story, classify the names and false-positive candidates in `entity_resolution_review.entities`, and give every character a short role intro. The runner uses only this episode-reviewed data. No fixed character-name intro lexicon may satisfy the gate.
 
 Music must include a free-use license source and an episode-level `audio.culture_period_fit` record naming the culture, period/era, mood, sound palette, and fit rationale. Vibe-based selection is allowed; claims of historical authenticity require source evidence.
