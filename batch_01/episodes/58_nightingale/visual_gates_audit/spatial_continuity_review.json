@@ -1,0 +1,32 @@
+{
+  "reviewer": "spatial_continuity_and_occlusion_gate",
+  "status": "PASS",
+  "artifact_review": {
+    "asset": "assets/H06.png",
+    "status": "PASS",
+    "notes": "The flowering branch and living nightingale are outside the open window; the frame and sill visibly separate them from the emperor and mechanical bird inside."
+  },
+  "scenes": [
+    {
+      "scene": "S06",
+      "position": "opening",
+      "status": "PASS",
+      "opening_boundary_evidence": true,
+      "notes": "Opening crop shows the palace interior ending at a clearly drawn open window, with the branch beyond the sill."
+    },
+    {
+      "scene": "S06",
+      "position": "middle",
+      "status": "PASS",
+      "opening_boundary_evidence": true,
+      "notes": "Middle crop keeps the window frame and sill visible while the interior mechanical bird remains on the table and the branch remains outdoors."
+    },
+    {
+      "scene": "S06",
+      "position": "ending",
+      "status": "PASS",
+      "opening_boundary_evidence": true,
+      "notes": "Ending crop reveals the free nightingale among exterior trees without any branch or vine crossing into the room."
+    }
+  ]
+}

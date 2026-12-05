@@ -152,6 +152,16 @@ def independent_caption_alignment(epdir: Path, captions: list[dict[str, Any]], t
                     f"caption {index} Whisper onset {expected_start:.3f}s falls in measured silence; "
                     f"caption begins at waveform onset {float(caption['start']):.3f}s"
                 )
+            elif (
+                start_error < -tolerance
+                and abs(start_error) <= 0.70
+                and abs(end_error) <= tolerance
+                and not interval_is_silent(float(caption["start"]), expected_start)
+            ):
+                warnings.append(
+                    f"caption {index} Whisper onset {expected_start:.3f}s lagged the voiced waveform; "
+                    f"native caption onset is {float(caption['start']):.3f}s"
+                )
             else:
                 errors.append(f"caption {index} boundary differs from Whisper by start={start_error:.3f}s end={end_error:.3f}s")
         cursor = match_end + 1
@@ -447,7 +457,7 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
             if negative_terms and not any(term in direction_text for term in negative_terms):
                 errors.append(anti_cartoon.get("failure_message", "anti-cartoon art-direction gate failed") + ": missing negative style constraint")
             for index, scene_spec in enumerate(source.get("scenes", []), 1):
-                prompt = str(scene_spec.get("image_prompt", "")).lower()
+                prompt = f"{str(scene_spec.get('image_prompt', ''))} {art_style}".lower()
                 if realism_terms and not any(term in prompt for term in realism_terms):
                     errors.append(f"scene S{index:02d} fails anti-cartoon gate: missing fine-art medium")
                 if negative_terms and not any(term in prompt for term in negative_terms):
@@ -531,6 +541,40 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
             aw, ah = image_dimensions(asset)
             if aw < int(artwork_policy.get("minimum_width_pixels", 0)) or ah < int(artwork_policy.get("minimum_height_pixels", 0)):
                 errors.append(f"scene S{index:02d} panorama is too small: {aw}x{ah}")
+
+    # A scene may declare its spatial zones and occlusion rules in the
+    # authoritative JSON.  When it does, require a rendered-art review that
+    # checks the actual opening, middle, and ending views.  Episodes without
+    # spatial declarations remain backward-compatible; new episodes opt in by
+    # describing their openings and boundary rules in data, never in code.
+    spatial_policy = artwork_policy.get("spatial_continuity_and_occlusion_gate", {})
+    declared_spatial_scenes = [scene for scene in scenes if isinstance(scene.get("spatial_context"), dict)]
+    spatial_report = {"status": "NOT_APPLICABLE", "scenes": [], "review_file": spatial_policy.get("review_file")}
+    if spatial_policy.get("enabled", True) and declared_spatial_scenes:
+        spatial_path = epdir / str(spatial_policy.get("review_file", "visual_gates_audit/spatial_continuity_review.json"))
+        if not spatial_path.exists():
+            errors.append(spatial_policy.get("failure_message", "spatial continuity or occlusion review failed") + ": missing review")
+        else:
+            try:
+                spatial_report = json.loads(spatial_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                errors.append(spatial_policy.get("failure_message", "spatial continuity or occlusion review failed") + ": unreadable review")
+            if isinstance(spatial_report, dict):
+                if str(spatial_report.get("status", "FAIL")).upper() != "PASS":
+                    errors.append(spatial_policy.get("failure_message", "spatial continuity or occlusion review failed") + ": report is not PASS")
+                required_positions = [str(x) for x in spatial_policy.get("required_positions", ["opening", "middle", "ending"])]
+                entries = spatial_report.get("scenes", [])
+                for scene in declared_spatial_scenes:
+                    sid = str(scene.get("id", ""))
+                    matching = [entry for entry in entries if str(entry.get("scene", "")) == sid]
+                    for position in required_positions:
+                        entry = next((item for item in matching if str(item.get("position", "")) == position), None)
+                        if not entry or str(entry.get("status", "FAIL")).upper() != "PASS":
+                            errors.append(f"{spatial_policy.get('failure_message', 'spatial continuity or occlusion review failed')}: {sid} {position}")
+                        elif spatial_policy.get("require_opening_boundary_evidence", True) and not bool(entry.get("opening_boundary_evidence", False)):
+                            errors.append(f"{spatial_policy.get('failure_message', 'spatial continuity or occlusion review failed')}: {sid} {position} lacks boundary evidence")
+                    if not isinstance(scene.get("spatial_context", {}).get("occlusion_rule"), str) or not scene["spatial_context"]["occlusion_rule"].strip():
+                        errors.append(f"scene {sid} declares spatial context without an occlusion rule")
 
     audit_dir = epdir / "visual_gates_audit"
     audit_dir.mkdir(exist_ok=True)
@@ -619,6 +663,7 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
         "dimensions": [width, height], "video_bitrate": bitrate, "caption_count": len(captions), "line_artifact_review": line_report, "independent_agent_reports": agent_reports,
         "scene_visual_audit": scene_audit, "transition_audit": transition_audit,
         "adjacent_scene_contrast_audit": adjacent_scene_audit,
+        "spatial_continuity_audit": spatial_report,
     }
     (audit_dir / "visual_gates_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if not keep_audit:

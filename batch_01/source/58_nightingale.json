@@ -282,6 +282,13 @@
     {
       "id": "S06",
       "asset": "assets/P06.png",
+      "spatial_context": {
+        "primary_zone": "threshold_interior_exterior",
+        "openings": ["open palace window"],
+        "exterior_elements": ["flowering branch", "real nightingale", "garden trees"],
+        "interior_elements": ["emperor", "mechanical bird on table"],
+        "occlusion_rule": "The branch and living bird remain outside the window, separated from the room by the window frame and sill; no branch or vine enters the room."
+      },
       "caption": "The emperor lives, and the nightingale remains free to come and go. The fairy tale does not condemn beautiful craft. It asks whether admiration has become possession, and whether repetition can replace care.",
       "intended_emotion": "hope and humility",
       "emotional_turn": "The scene moves from open palace window to real nightingale free in treetops, creating gratitude and liberation.",

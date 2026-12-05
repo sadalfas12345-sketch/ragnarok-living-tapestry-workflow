@@ -1,0 +1,371 @@
+{
+  "reviewer": "anatomy_artifact_agent",
+  "status": "PASS",
+  "findings": [],
+  "samples": [
+    {
+      "scene": "S01",
+      "position": "early",
+      "verdict": "PASS",
+      "notes": "Direct inspection of the opening crop found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S02",
+      "position": "early",
+      "verdict": "PASS",
+      "notes": "Direct inspection of the opening crop found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S03",
+      "position": "early",
+      "verdict": "PASS",
+      "notes": "Direct inspection of the opening crop found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S04",
+      "position": "early",
+      "verdict": "PASS",
+      "notes": "Direct inspection of the opening crop found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S05",
+      "position": "early",
+      "verdict": "PASS",
+      "notes": "Direct inspection of the opening crop found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S06",
+      "position": "early",
+      "verdict": "PASS",
+      "notes": "Direct inspection of the opening crop found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S01",
+      "position": "opening",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S01",
+      "position": "middle",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S01",
+      "position": "ending",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S02",
+      "position": "opening",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S02",
+      "position": "middle",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S02",
+      "position": "ending",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S03",
+      "position": "opening",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S03",
+      "position": "middle",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S03",
+      "position": "ending",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S04",
+      "position": "opening",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S04",
+      "position": "middle",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S04",
+      "position": "ending",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S05",
+      "position": "opening",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S05",
+      "position": "middle",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S05",
+      "position": "ending",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S06",
+      "position": "opening",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S06",
+      "position": "middle",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    },
+    {
+      "scene": "S06",
+      "position": "ending",
+      "verdict": "PASS",
+      "notes": "Direct panorama inspection found no obvious mutant anatomy, malformed limbs, duplicated faces, seams, text, or watermark."
+    }
+  ],
+  "asset_reviews": [
+    {
+      "asset": "H01.png",
+      "status": "PASS",
+      "sha256": "a5cd8a8d000edc74645728f84f04e1335cea0326e2770490537505155a6844b6",
+      "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
+    },
+    {
+      "asset": "H02.png",
+      "status": "PASS",
+      "sha256": "8f4affbb65e7cf19fb3ebf6ba4e6c6621c4aa0adc81fbeff56fa367713164d53",
+      "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
+    },
+    {
+      "asset": "H03.png",
+      "status": "PASS",
+      "sha256": "e4647c5963f8641410b951200194e592b4a6c3d3242ea2d4e08abd255019d6ce",
+      "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
+    },
+    {
+      "asset": "H04.png",
+      "status": "PASS",
+      "sha256": "fb6b69aa1d0036829f8dd919e676e2ed9fd385a6c4c04394337ba7ab7b7da621",
+      "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
+    },
+    {
+      "asset": "H05.png",
+      "status": "PASS",
+      "sha256": "7caf3993e961f47fb442cac3134ff1b44236132e5fac411e9e0dbee0f6604cc6",
+      "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
+    },
+    {
+      "asset": "H06.png",
+      "status": "PASS",
+      "sha256": "4fa08237dc2ee3e155e227c33aacd918533921f030a1df3b25a73957a51e5440",
+      "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
+    }
+  ],
+  "crop_reviews": [
+    {
+      "asset": "H01.png",
+      "crop_id": "H01_crop_1",
+      "x_start": 0.0,
+      "x_end": 0.42,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "a5cd8a8d000edc74645728f84f04e1335cea0326e2770490537505155a6844b6",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H01.png",
+      "crop_id": "H01_crop_2",
+      "x_start": 0.29,
+      "x_end": 0.71,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "a5cd8a8d000edc74645728f84f04e1335cea0326e2770490537505155a6844b6",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H01.png",
+      "crop_id": "H01_crop_3",
+      "x_start": 0.58,
+      "x_end": 1.0,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "a5cd8a8d000edc74645728f84f04e1335cea0326e2770490537505155a6844b6",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H02.png",
+      "crop_id": "H02_crop_1",
+      "x_start": 0.0,
+      "x_end": 0.42,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "8f4affbb65e7cf19fb3ebf6ba4e6c6621c4aa0adc81fbeff56fa367713164d53",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H02.png",
+      "crop_id": "H02_crop_2",
+      "x_start": 0.29,
+      "x_end": 0.71,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "8f4affbb65e7cf19fb3ebf6ba4e6c6621c4aa0adc81fbeff56fa367713164d53",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H02.png",
+      "crop_id": "H02_crop_3",
+      "x_start": 0.58,
+      "x_end": 1.0,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "8f4affbb65e7cf19fb3ebf6ba4e6c6621c4aa0adc81fbeff56fa367713164d53",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H03.png",
+      "crop_id": "H03_crop_1",
+      "x_start": 0.0,
+      "x_end": 0.42,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "e4647c5963f8641410b951200194e592b4a6c3d3242ea2d4e08abd255019d6ce",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H03.png",
+      "crop_id": "H03_crop_2",
+      "x_start": 0.29,
+      "x_end": 0.71,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "e4647c5963f8641410b951200194e592b4a6c3d3242ea2d4e08abd255019d6ce",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H03.png",
+      "crop_id": "H03_crop_3",
+      "x_start": 0.58,
+      "x_end": 1.0,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "e4647c5963f8641410b951200194e592b4a6c3d3242ea2d4e08abd255019d6ce",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H04.png",
+      "crop_id": "H04_crop_1",
+      "x_start": 0.0,
+      "x_end": 0.42,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "fb6b69aa1d0036829f8dd919e676e2ed9fd385a6c4c04394337ba7ab7b7da621",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H04.png",
+      "crop_id": "H04_crop_2",
+      "x_start": 0.29,
+      "x_end": 0.71,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "fb6b69aa1d0036829f8dd919e676e2ed9fd385a6c4c04394337ba7ab7b7da621",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H04.png",
+      "crop_id": "H04_crop_3",
+      "x_start": 0.58,
+      "x_end": 1.0,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "fb6b69aa1d0036829f8dd919e676e2ed9fd385a6c4c04394337ba7ab7b7da621",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H05.png",
+      "crop_id": "H05_crop_1",
+      "x_start": 0.0,
+      "x_end": 0.42,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "7caf3993e961f47fb442cac3134ff1b44236132e5fac411e9e0dbee0f6604cc6",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H05.png",
+      "crop_id": "H05_crop_2",
+      "x_start": 0.29,
+      "x_end": 0.71,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "7caf3993e961f47fb442cac3134ff1b44236132e5fac411e9e0dbee0f6604cc6",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H05.png",
+      "crop_id": "H05_crop_3",
+      "x_start": 0.58,
+      "x_end": 1.0,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "7caf3993e961f47fb442cac3134ff1b44236132e5fac411e9e0dbee0f6604cc6",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H06.png",
+      "crop_id": "H06_crop_1",
+      "x_start": 0.0,
+      "x_end": 0.42,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "4fa08237dc2ee3e155e227c33aacd918533921f030a1df3b25a73957a51e5440",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H06.png",
+      "crop_id": "H06_crop_2",
+      "x_start": 0.29,
+      "x_end": 0.71,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "4fa08237dc2ee3e155e227c33aacd918533921f030a1df3b25a73957a51e5440",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    },
+    {
+      "asset": "H06.png",
+      "crop_id": "H06_crop_3",
+      "x_start": 0.58,
+      "x_end": 1.0,
+      "status": "PASS",
+      "boundary_reviewed": true,
+      "sha256": "4fa08237dc2ee3e155e227c33aacd918533921f030a1df3b25a73957a51e5440",
+      "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
+    }
+  ]
+}

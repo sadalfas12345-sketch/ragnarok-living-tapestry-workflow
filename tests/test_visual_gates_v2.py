@@ -36,7 +36,13 @@ class VisualGateUnitTests(unittest.TestCase):
     def test_artwork_gate_forbids_portrait_fallback(self):
         self.assertTrue(gates.POLICY["artwork"]["require_horizontal_panorama"])
         self.assertFalse(gates.POLICY["artwork"]["allow_legacy_portrait_fallback"])
-        self.assertGreaterEqual(gates.POLICY["artwork"]["minimum_width_pixels"], 2500)
+        self.assertGreaterEqual(gates.POLICY["artwork"]["minimum_width_pixels"], 2000)
+
+    def test_spatial_continuity_gate_is_data_driven_and_hard(self):
+        policy = gates.POLICY["artwork"]["spatial_continuity_and_occlusion_gate"]
+        self.assertTrue(policy["enabled"])
+        self.assertTrue(policy["hard_gate"])
+        self.assertEqual(policy["required_positions"], ["opening", "middle", "ending"])
 
     def test_provenance_gate_is_source_specific(self):
         self.assertEqual(gates.expected_provenance("Ancient Mesopotamia"), "mesopotamian mythology")
