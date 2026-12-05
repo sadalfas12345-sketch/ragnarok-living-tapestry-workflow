@@ -548,7 +548,8 @@ def gate_episode(epdir: Path, keep_audit: bool = False) -> dict[str, Any]:
     # spatial declarations remain backward-compatible; new episodes opt in by
     # describing their openings and boundary rules in data, never in code.
     spatial_policy = artwork_policy.get("spatial_continuity_and_occlusion_gate", {})
-    declared_spatial_scenes = [scene for scene in scenes if isinstance(scene.get("spatial_context"), dict)]
+    source_scene_specs = source.get("scenes", []) if source_path.exists() and isinstance(source, dict) else []
+    declared_spatial_scenes = [scene for scene in source_scene_specs if isinstance(scene.get("spatial_context"), dict)]
     spatial_report = {"status": "NOT_APPLICABLE", "scenes": [], "review_file": spatial_policy.get("review_file")}
     if spatial_policy.get("enabled", True) and declared_spatial_scenes:
         spatial_path = epdir / str(spatial_policy.get("review_file", "visual_gates_audit/spatial_continuity_review.json"))
