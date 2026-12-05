@@ -1,5 +1,9 @@
 # Illustrated Story Production Workflow
 
+For a self-contained Codex handoff, start with [`CODEX_HANDOFF.md`](CODEX_HANDOFF.md).
+It defines the complete production, QA, Drive, Gmail, and approval-gated
+ToxicMeter sequence for any episode.
+
 Reusable pipeline for vertical illustrated stories with narration, licensed music, cinematic SFX, eased Ken Burns motion, captions, and automated QA gates.
 
 ## Authoritative workflow
