@@ -170,7 +170,7 @@
     {
       "asset": "H04.png",
       "status": "PASS",
-      "sha256": "4f15761730e7d702f01164d837ac3d2f55e8d245e3964cd1448e46fb0beeb71a",
+      "sha256": "b7155bbb54ba3873a3006917848ed6c8d4065dc67d358aa7eb381c1458602291",
       "notes": "Full artwork inspected for anatomy, seams, text, and watermarks."
     },
     {
@@ -284,7 +284,7 @@
       "x_end": 0.42,
       "status": "PASS",
       "boundary_reviewed": true,
-      "sha256": "4f15761730e7d702f01164d837ac3d2f55e8d245e3964cd1448e46fb0beeb71a",
+      "sha256": "b7155bbb54ba3873a3006917848ed6c8d4065dc67d358aa7eb381c1458602291",
       "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
     },
     {
@@ -294,7 +294,7 @@
       "x_end": 0.71,
       "status": "PASS",
       "boundary_reviewed": true,
-      "sha256": "4f15761730e7d702f01164d837ac3d2f55e8d245e3964cd1448e46fb0beeb71a",
+      "sha256": "b7155bbb54ba3873a3006917848ed6c8d4065dc67d358aa7eb381c1458602291",
       "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
     },
     {
@@ -304,7 +304,7 @@
       "x_end": 1.0,
       "status": "PASS",
       "boundary_reviewed": true,
-      "sha256": "4f15761730e7d702f01164d837ac3d2f55e8d245e3964cd1448e46fb0beeb71a",
+      "sha256": "b7155bbb54ba3873a3006917848ed6c8d4065dc67d358aa7eb381c1458602291",
       "notes": "Overlapping crop inspected; no anatomy or seam artifact observed."
     },
     {
