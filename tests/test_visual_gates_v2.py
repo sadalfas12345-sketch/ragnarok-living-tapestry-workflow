@@ -49,6 +49,18 @@ class VisualGateUnitTests(unittest.TestCase):
         self.assertTrue(policy["enabled"])
         self.assertTrue(policy["hard_gate"])
 
+    def test_gate_registry_has_unique_codes_and_resolvable_paths(self):
+        registry = gates.POLICY["gate_registry"]
+        self.assertGreaterEqual(len(registry), 20)
+        self.assertEqual(len(registry), len(set(registry)))
+        for code, entry in registry.items():
+            self.assertRegex(code, r"^LT-[A-Z]+-\d{3}$")
+            value = gates.POLICY
+            for part in entry["policy_path"].split("."):
+                self.assertIsInstance(value, dict, msg=code)
+                self.assertIn(part, value, msg=code)
+                value = value[part]
+
     def test_provenance_gate_is_source_specific(self):
         self.assertEqual(gates.expected_provenance("Ancient Mesopotamia"), "mesopotamian mythology")
         self.assertEqual(gates.expected_provenance("Ancient Egypt"), "egyptian mythology")
