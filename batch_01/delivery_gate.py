@@ -63,7 +63,7 @@ def repository_worktree_fingerprint(repo_root: Path) -> str:
     return digest.hexdigest()
 
 
-def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None = None, drive_sha256: str | None = None, allow_delivery_phase: bool = False) -> dict:
+def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None = None, drive_sha256: str | None = None, drive_access: str | None = None, allow_delivery_phase: bool = False) -> dict:
     video = epdir / "final_vertical_1080x1920.mp4"
     srt = epdir / "Captions_final.srt"
     qa_path = epdir / "qa_report.json"
@@ -198,6 +198,9 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
         errors.append("uploaded Drive SHA-256 is missing")
     elif local_hash != drive_sha256.lower():
         errors.append("uploaded Drive SHA-256 does not match the final local MP4")
+    required_drive_access = "ANYONE_WITH_LINK"
+    if drive_access != required_drive_access:
+        errors.append(f"Drive link access must be explicitly verified as {required_drive_access}")
 
     manifest = {
         "status": "PASS" if not errors else "FAIL",
@@ -215,6 +218,8 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
         "drive_url": drive_url,
         "drive_filename": drive_name,
         "drive_sha256": drive_sha256,
+        "drive_access": drive_access,
+        "required_drive_access": required_drive_access,
         "errors": errors,
     }
     (epdir / "delivery_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -227,9 +232,10 @@ def main() -> int:
     parser.add_argument("--drive-url")
     parser.add_argument("--drive-name")
     parser.add_argument("--drive-sha256")
+    parser.add_argument("--drive-access", choices=["ANYONE_WITH_LINK"], help="Verified Drive link permission")
     parser.add_argument("--allow-delivery-phase", action="store_true")
     args = parser.parse_args()
-    result = validate(Path(args.episode_dir), args.drive_url, args.drive_name, args.drive_sha256, args.allow_delivery_phase)
+    result = validate(Path(args.episode_dir), args.drive_url, args.drive_name, args.drive_sha256, args.drive_access, args.allow_delivery_phase)
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "PASS" else 1
 

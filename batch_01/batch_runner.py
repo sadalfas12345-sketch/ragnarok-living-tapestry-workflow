@@ -1591,6 +1591,7 @@ def main() -> int:
     ap.add_argument("--drive-url")
     ap.add_argument("--drive-name")
     ap.add_argument("--drive-sha256")
+    ap.add_argument("--drive-access", choices=["ANYONE_WITH_LINK"], help="Verified Drive link permission")
     args = ap.parse_args()
     if args.stage == "validate":
         report = validate_all(); print(json.dumps(report, ensure_ascii=False, indent=2)); return 0 if report["status"] == "PASS" else 1
@@ -1600,7 +1601,7 @@ def main() -> int:
     try:
         if args.stage == "deliver":
             lifecycle.phase("delivery", epdir / "final_vertical_1080x1920.mp4")
-            delivery = validate_delivery(epdir, args.drive_url, args.drive_name, args.drive_sha256, allow_delivery_phase=True)
+            delivery = validate_delivery(epdir, args.drive_url, args.drive_name, args.drive_sha256, args.drive_access, allow_delivery_phase=True)
             if delivery["status"] != "PASS":
                 raise RuntimeError("delivery gate failed: " + "; ".join(delivery.get("errors", [])))
             lifecycle.complete()

@@ -3,7 +3,15 @@
   "series": "Living Tapestries",
   "language": "en",
   "delivery": {
-    "google_drive": {"required": true, "verify_accessibility": true, "verify_complete": true, "verify_sha256": true},
+    "google_drive": {
+      "required": true,
+      "verify_accessibility": true,
+      "verify_complete": true,
+      "verify_sha256": true,
+      "required_link_access": "ANYONE_WITH_LINK",
+      "required_link_role": "reader",
+      "require_accessibility_evidence": true
+    },
     "notification": {
       "provider": "gmail",
       "recipient": "indraxulix@gmail.com",

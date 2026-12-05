@@ -28,13 +28,13 @@ class DeliveryGateTests(unittest.TestCase):
         root = self.make_bundle()
         video = root / "final_vertical_1080x1920.mp4"
         render_id = sha256(video)[:12]
-        result = validate(root, "https://drive.google.com/file/d/example/view", f"{video.stem}_{render_id}{video.suffix}", sha256(video))
+        result = validate(root, "https://drive.google.com/file/d/example/view", f"{video.stem}_{render_id}{video.suffix}", sha256(video), "ANYONE_WITH_LINK")
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(json.loads((root / "delivery_manifest.json").read_text())["status"], "PASS")
 
     def test_stale_hash_fails(self):
         root = self.make_bundle()
-        result = validate(root, "https://drive.google.com/file/d/example/view", "final_vertical_1080x1920_deadbeef0000.mp4", "0" * 64)
+        result = validate(root, "https://drive.google.com/file/d/example/view", "final_vertical_1080x1920_deadbeef0000.mp4", "0" * 64, "ANYONE_WITH_LINK")
         self.assertEqual(result["status"], "FAIL")
         self.assertTrue(any("does not match" in error for error in result["errors"]))
 
@@ -42,8 +42,15 @@ class DeliveryGateTests(unittest.TestCase):
         root = self.make_bundle()
         (root / "lifecycle_status.json").write_text(json.dumps({"status": "running", "phase": "delivery"}), encoding="utf-8")
         video = root / "final_vertical_1080x1920.mp4"
-        result = validate(root, "https://drive.google.com/file/d/example/view", f"{video.stem}_{sha256(video)[:12]}{video.suffix}", sha256(video), allow_delivery_phase=True)
+        result = validate(root, "https://drive.google.com/file/d/example/view", f"{video.stem}_{sha256(video)[:12]}{video.suffix}", sha256(video), "ANYONE_WITH_LINK", allow_delivery_phase=True)
         self.assertEqual(result["status"], "PASS")
+
+    def test_missing_drive_access_fails_closed(self):
+        root = self.make_bundle()
+        video = root / "final_vertical_1080x1920.mp4"
+        result = validate(root, "https://drive.google.com/file/d/example/view", f"{video.stem}_{sha256(video)[:12]}{video.suffix}", sha256(video))
+        self.assertEqual(result["status"], "FAIL")
+        self.assertTrue(any("link access" in error for error in result["errors"]))
 
 
 if __name__ == "__main__":
