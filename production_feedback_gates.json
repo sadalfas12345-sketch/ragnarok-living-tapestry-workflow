@@ -647,6 +647,20 @@
       "check_intro_descriptor_repetition": true,
       "failure_message": "a character or place descriptor is repeated in the same scene; rewrite the second mention naturally"
     },
+    "semantic_relationship_gate": {
+      "enabled": true,
+      "hard_gate": true,
+      "flag_person_possessive_living_or_abstract_targets": [
+        "bird",
+        "song",
+        "voice",
+        "wolf",
+        "serpent",
+        "sun",
+        "moon"
+      ],
+      "failure_message": "possible false ownership or relationship: a person is described as owning or possessing a living being, voice, or natural force; rewrite the relationship explicitly"
+    },
     "motivation_gate": {
       "enabled": true,
       "hard_gate": true,

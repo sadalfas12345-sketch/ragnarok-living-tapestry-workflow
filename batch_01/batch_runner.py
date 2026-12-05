@@ -365,6 +365,27 @@ def source_files() -> list[Path]:
     return sorted(SOURCE.glob("[0-9][0-9]_*.json"))
 
 
+def semantic_relationship_findings(effective: str, reviewed_entities: list[dict[str, Any]], policy: dict[str, Any] | None = None) -> list[str]:
+    """Flag likely false person-to-living-being or natural-force ownership claims."""
+    gate = policy or FEEDBACK_POLICY.get("wording_review", {}).get("semantic_relationship_gate", {})
+    if not gate.get("enabled", True) or not gate.get("hard_gate", True):
+        return []
+    targets = "|".join(re.escape(str(target)) for target in gate.get("flag_person_possessive_living_or_abstract_targets", []))
+    if not targets:
+        return []
+    findings: list[str] = []
+    for entity in reviewed_entities:
+        if not isinstance(entity, dict) or str(entity.get("entity_type", "")).casefold() not in {"person", "character", "deity"}:
+            continue
+        name = str(entity.get("name", "")).strip()
+        if not name:
+            continue
+        match = re.search(rf"\b{re.escape(name)}['’]s\s+(?:[a-z]+\s+)?(?:{targets})\b", effective, re.IGNORECASE)
+        if match:
+            findings.append(f"potentially false possessive relationship: {match.group(0)!r}")
+    return findings
+
+
 def validate_spec(spec: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     pronunciation_policy = FEEDBACK_POLICY.get("pronunciation", {})
@@ -394,6 +415,8 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
         prior_effective: list[str] = []
         seen_names: set[str] = set()
         intro_phrase_counts: dict[str, int] = {}
+        entity_review = spec.get("entity_resolution_review", {})
+        reviewed_entities = entity_review.get("entities", []) if isinstance(entity_review, dict) else []
         max_new_intro_per_scene = int(intro_policy.get("max_new_intro_per_scene", 3))
         for scene_index, scene in enumerate(scenes, 1):
             raw_caption = normalize_text(str(scene.get("caption", "")))
@@ -438,6 +461,8 @@ def validate_spec(spec: dict[str, Any]) -> list[str]:
                         descriptor = " ".join(words[:2])
                         if len(re.findall(rf"\b{re.escape(descriptor)}\b", effective.lower())) > 1:
                             errors.append(f"scene {scene_index} repeats descriptor {descriptor!r} for {name}")
+            for finding in semantic_relationship_findings(effective, reviewed_entities):
+                errors.append(f"scene {scene_index} has {finding}")
             prior_effective.append(effective)
         for name, count in intro_phrase_counts.items():
             if count > 1:
