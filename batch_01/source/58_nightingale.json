@@ -1,0 +1,327 @@
+{
+  "schema_version": "living_tapestry_story_v1",
+  "episode_number": 58,
+  "slug": "58_nightingale",
+  "title": "The Nightingale: A Song No Machine Could Replace",
+  "series": "Living Tapestries — The World’s Great Stories",
+  "genre": "Hans Christian Andersen fairy tale",
+  "historical_period": "Traditional setting of the named narrative; avoid unverified precision",
+  "civilization": "Hans Christian Andersen fairy tale",
+  "source_integrity": {
+    "primary_source_or_tradition": "Hans Christian Andersen The Nightingale (1843), European literary fantasy set in imagined China",
+    "classification": "literary_retelling_or_traditional_legend",
+    "narration_style": "Original expressive retelling. Distinguish folklore, legend, literary fiction, and documented history; no invented events presented as verified history.",
+    "translation_policy": "New original paraphrase; do not reproduce copyrighted modern translations",
+    "research_status": "editorial_outline_needs_source_review_before_publication"
+  },
+  "historical_constraints": [
+    "Present this as a literary narrative or folklore, not established historical fact.",
+    "Respect variant traditions and avoid claiming a single definitive telling.",
+    "Avoid anachronistic clothing, materials, architecture and technology."
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "language": "en"
+  },
+  "runtime": {
+    "target_seconds_range": [
+      85,
+      135
+    ],
+    "timing_authority": "derive_from_final_narration_waveform",
+    "no_hardcoded_scene_times": true,
+    "allow_longer_for_natural_delivery": true,
+    "voice_speed_wpm_target": [
+      125,
+      145
+    ]
+  },
+  "image_reference": {
+    "path": "references/style_board.png",
+    "status": "GENERATE_BEFORE_RENDER",
+    "style_board_prompt": "Create one cohesive 3:1 horizontal six-beat visual development frieze for The Nightingale: A Song No Machine Could Replace. Art direction: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters precisely locked: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. Tell a connected emotional progression across six narrative moments with readable facial expression, hands, silhouettes and physical consequences. Each scene is three sequential visual developments on one physical painted surface, museum-quality, accurate material culture, spacious lower 20% caption-safe band, no lines separating panels, no text, no watermarks, no generic fantasy poster, no photoreal actors.",
+    "art_style": "museum-quality Chinese gongbi court painting on silk, precise fine-ink outlines, layered mineral pigments, restrained realism, porcelain blue, lacquer red, floral gold; elegant imagined imperial China, no cartoon styling",
+    "palette": "derive from this story’s named art tradition, not other episodes",
+    "character_design_lock": [
+      "natural brown nightingale",
+      "porcelain-and-gold mechanical bird",
+      "emperor adult in embroidered silk"
+    ],
+    "material_consistency": "all six scenes must appear painted on the same historically and culturally appropriate physical medium",
+    "do_not_reuse_ragnarok_norse_tapestry": true
+  },
+  "audio": {
+    "narrator": "one expressive storyteller with restrained emotional variation; natural human cadence, do not melodramatically shout",
+    "soundtrack_direction": "delicate flute, music box, silence",
+    "culture_period_fit": {
+      "culture": "European literary fairy tale imagined through Chinese court imagery",
+      "period_or_era": "1843 literary-fairy-tale tradition; imagined imperial China",
+      "mood": "delicate wonder, loss, mortality, relief, and liberation",
+      "sound_palette": "delicate flute, music-box tones, sparse silence",
+      "fit_rationale": "A light, fragile melodic bed supports the nightingale's living voice and leaves space for illness, Death, and the final release."
+    },
+    "music_licensing": {
+      "commercial_use": true,
+      "attribution_required": false,
+      "allow_attribution_if_explicitly_approved": true,
+      "source_files": "verify current track licensing and retain evidence before production",
+      "track_titles": "unassigned; select licensed tracks during production"
+    },
+    "dialogue": false,
+    "mix": {
+      "duck_music_on_speech": true,
+      "target_lufs": -14,
+      "max_true_peak_db": -1,
+      "music_relative_to_narration_db_start": -18,
+      "check_phone_speaker": true
+    }
+  },
+  "workflow": {
+    "renderer_repo": "https://github.com/sadalfas12345-sketch/ragnarok-living-tapestry-workflow",
+    "manifest_role": "authoritative_story_and_visual_intent",
+    "adapter_required": "read captions directly from scenes[].caption; do not rely on separate audio/Sxx.txt files",
+    "steps": [
+      "validate story JSON and factual claims",
+      "generate one style board first",
+      "generate six seamless horizontal panoramas H01–H06; adapt P01–P06 if existing legacy adapter still expects portrait paths",
+      "generate narration sentence by sentence from caption",
+      "compose one timeline.json from measured narration and explicit pauses",
+      "word-align captions to speech, no overlaps",
+      "render rightward panorama camera moves from the same timeline",
+      "build licensed soundtrack and SFX from same timeline",
+      "run audio-visual QA and deliver MP4, SRT, manifest"
+    ],
+    "outputs": [
+      "final_vertical_1080x1920.mp4",
+      "Captions_final.srt",
+      "timeline.json",
+      "music_sources.json",
+      "QC_report.md",
+      "references/style_board.png"
+    ],
+    "narration_source": "scenes[].caption (opening_hook metadata; do not narrate twice)"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "asset": "assets/P01.png",
+      "caption": "What if an emperor rejected a living voice for a jewel-covered imitation? The Nightingale is a fairy tale written by the Danish storyteller Hans Christian Andersen. In it, a living songbird moves everyone who visits the forest.",
+      "intended_emotion": "curiosity and wonder",
+      "emotional_turn": "The scene moves from forest nightingale singing to emperor listening beneath canopy, creating curiosity and wonder.",
+      "visual_evidence": "forest nightingale singing; then servants searching through bamboo; finally emperor listening beneath canopy. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Servants searching through bamboo",
+      "required_visuals": [
+        "forest nightingale singing",
+        "servants searching through bamboo",
+        "emperor listening beneath canopy"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: forest nightingale singing. CENTER scene beat: servants searching through bamboo. RIGHT scene beat: emperor listening beneath canopy. Emotional effect: curiosity and wonder. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "begin close on the intimate human detail, then reveal its consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "mystery_and_hook",
+        "instrumentation": "delicate flute, music box, silence",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "ambient_place",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.45
+    },
+    {
+      "id": "S02",
+      "asset": "assets/P02.png",
+      "caption": "The bird sings at court, and the emperor weeps. Then someone presents a mechanical nightingale, covered in gems. The machine's song is predictable, and everyone can make it repeat.",
+      "intended_emotion": "wonder turning to distraction",
+      "emotional_turn": "The scene moves from real bird singing on branch to jeweled automaton displayed on velvet, creating wonder turning to distraction.",
+      "visual_evidence": "real bird singing on branch; then tear in emperors eye; finally jeweled automaton displayed on velvet. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Tear in emperors eye",
+      "required_visuals": [
+        "real bird singing on branch",
+        "tear in emperors eye",
+        "jeweled automaton displayed on velvet"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: real bird singing on branch. CENTER scene beat: tear in emperors eye. RIGHT scene beat: jeweled automaton displayed on velvet. Emotional effect: wonder turning to distraction. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "follow the decision through three connected spaces rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "rising_conflict",
+        "instrumentation": "delicate flute, music box, silence",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "gesture_detail",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.65
+    },
+    {
+      "id": "S03",
+      "asset": "assets/P03.png",
+      "caption": "The court chooses the polished toy. The living nightingale flies away. The machine fills the palace with the same neat melody until its gears wear down.",
+      "intended_emotion": "loss and sadness",
+      "emotional_turn": "The scene moves from crowd applauding mechanical bird to broken gear beside silk cushion, creating rejection and emptiness.",
+      "visual_evidence": "crowd applauding mechanical bird; then real bird vanishing through window; finally broken gear beside silk cushion. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Real bird vanishing through window",
+      "required_visuals": [
+        "crowd applauding mechanical bird",
+        "real bird vanishing through window",
+        "broken gear beside silk cushion"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: crowd applauding mechanical bird. CENTER scene beat: real bird vanishing through window. RIGHT scene beat: broken gear beside silk cushion. Emotional effect: rejection and emptiness. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "move from close evidence into the wider consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "moral_decision",
+        "instrumentation": "delicate flute, music box, silence",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "texture_environment",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.75
+    },
+    {
+      "id": "S04",
+      "asset": "assets/P04.png",
+      "caption": "The emperor falls terribly ill. With the machine broken and the palace silent, Death appears at his bedside in the story. No official can order a song back into being.",
+      "intended_emotion": "mortality and fear",
+      "emotional_turn": "The scene moves from emperor pale in bed to shadow of Death near crown, creating mortality and fear.",
+      "visual_evidence": "emperor pale in bed; then silent gold bird on shelf; finally shadow of Death near crown. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Silent gold bird on shelf",
+      "required_visuals": [
+        "emperor pale in bed",
+        "silent gold bird on shelf",
+        "shadow of Death near crown"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: emperor pale in bed. CENTER scene beat: silent gold bird on shelf. RIGHT scene beat: shadow of Death near crown. Emotional effect: mortality and fear. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "linger on the irreversible action before continuing rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "consequences",
+        "instrumentation": "delicate flute, music box, silence",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "critical_event",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.8
+    },
+    {
+      "id": "S05",
+      "asset": "assets/P05.png",
+      "caption": "The real nightingale returns to the window and sings. Its song moves Death away. The emperor asks the bird to stay, but this time he cannot own the voice that saved him.",
+      "intended_emotion": "relief and humility",
+      "emotional_turn": "The scene moves from bird landing on sill to shadow retreating from bed, creating relief and humility.",
+      "visual_evidence": "bird landing on sill; then pale dawn entering sickroom; finally shadow retreating from bed. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Pale dawn entering sickroom",
+      "required_visuals": [
+        "bird landing on sill",
+        "pale dawn entering sickroom",
+        "shadow retreating from bed"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: bird landing on sill. CENTER scene beat: pale dawn entering sickroom. RIGHT scene beat: shadow retreating from bed. Emotional effect: relief and humility. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "hold the emotional turning point at the central section then move rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "climax",
+        "instrumentation": "delicate flute, music box, silence",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "dramatic_hit",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.05
+    },
+    {
+      "id": "S06",
+      "asset": "assets/P06.png",
+      "caption": "The emperor lives, and the nightingale remains free to come and go. The fairy tale does not condemn beautiful craft. It asks whether admiration has become possession, and whether repetition can replace care.",
+      "intended_emotion": "hope and humility",
+      "emotional_turn": "The scene moves from open palace window to real nightingale free in treetops, creating gratitude and liberation.",
+      "visual_evidence": "open palace window; then jeweled bird resting on cloth; finally real nightingale free in treetops. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Jeweled bird resting on cloth",
+      "required_visuals": [
+        "open palace window",
+        "jeweled bird resting on cloth",
+        "real nightingale free in treetops"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Nightingale: A Song No Machine Could Replace. Art tradition: Chinese-inspired 19th-century European fairy-tale illustration, porcelain blue, lacquer red, floral gold; clearly a European imagined China. Characters must match the style board exactly: natural brown nightingale; porcelain-and-gold mechanical bird; emperor adult in embroidered silk. LEFT scene beat: open palace window. CENTER scene beat: jeweled bird resting on cloth. RIGHT scene beat: real nightingale free in treetops. Emotional effect: gratitude and liberation. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "pull through the final human detail to a wide closing tableau; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "resolution",
+        "instrumentation": "delicate flute, music box, silence",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "fade_to_atmosphere",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.5
+    }
+  ],
+  "opening_hook": "What if an emperor rejected a living voice for a jewel-covered imitation?",
+  "entity_resolution_review": {
+    "status": "PASS",
+    "reviewer": "Codex",
+    "entities": [
+      {"name": "Hans Christian Andersen", "aliases": ["Hans Christian Andersen's"], "status": "PASS", "is_proper_name": true, "entity_type": "person", "intro": "the Danish storyteller", "pronunciation": "Hans Christian Andersen"},
+{"name": "The Nightingale", "aliases": ["nightingale"], "status": "PASS", "is_proper_name": true, "entity_type": "creature", "intro": "the forest bird", "pronunciation": "nightingale"}
+    ]
+  }
+}
