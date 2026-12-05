@@ -18,6 +18,7 @@
     "LT-PRO-001": {"name": "story provenance gate", "policy_path": "provenance", "hard": true},
     "LT-HOK-001": {"name": "What if hook quality gate", "policy_path": "codex_script_sanity_review", "hard": true},
     "LT-WRD-001": {"name": "awkward and repetitive wording gate", "policy_path": "wording_review", "hard": true},
+    "LT-LOG-001": {"name": "narrative logic and mechanism gate", "policy_path": "prose.narrative_logic_gate", "hard": true},
     "LT-NAM-001": {"name": "proper-name spelling gate", "policy_path": "name_spelling_review", "hard": true},
     "LT-PRN-001": {"name": "proper-name pronunciation gate", "policy_path": "proper_name_pronunciation_gate", "hard": true},
     "LT-INT-001": {"name": "short character introduction gate", "policy_path": "character_intros", "hard": true},
@@ -495,7 +496,18 @@
   "prose": {
     "smooth_character_intro_joins": true,
     "reject_awkward_intro_joins": true,
-    "review_sentence_joins": true
+    "review_sentence_joins": true,
+    "narrative_logic_gate": {
+      "enabled": true,
+      "hard_gate": true,
+      "required_review_fields": [
+        "causal_sequence",
+        "mechanism_vs_symbolism",
+        "character_motivation",
+        "consequence_explanation"
+      ],
+      "failure_message": "narrative logic gate failed: the script does not explain why the central mechanism changes the outcome"
+    }
   },
   "codex_script_sanity_review": {
     "enabled": true,
@@ -520,7 +532,8 @@
       "no_meta_editorial_language",
       "no_runtime_padding",
       "hook_plain_spoken_imagery",
-      "hook_clear_human_stakes"
+      "hook_clear_human_stakes",
+      "narrative_logic_and_mechanism"
     ],
     "failure_message": "Codex script review must pass all required clarity, spoken-hook, story, name-intro, and no-padding checks for the current caption text.",
     "hook_review_rules": {

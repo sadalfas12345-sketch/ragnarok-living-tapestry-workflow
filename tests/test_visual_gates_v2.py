@@ -61,6 +61,12 @@ class VisualGateUnitTests(unittest.TestCase):
                 self.assertIn(part, value, msg=code)
                 value = value[part]
 
+    def test_narrative_logic_gate_is_hard(self):
+        policy = gates.POLICY["prose"]["narrative_logic_gate"]
+        self.assertTrue(policy["enabled"])
+        self.assertTrue(policy["hard_gate"])
+        self.assertIn("mechanism_vs_symbolism", policy["required_review_fields"])
+
     def test_provenance_gate_is_source_specific(self):
         self.assertEqual(gates.expected_provenance("Ancient Mesopotamia"), "mesopotamian mythology")
         self.assertEqual(gates.expected_provenance("Ancient Egypt"), "egyptian mythology")

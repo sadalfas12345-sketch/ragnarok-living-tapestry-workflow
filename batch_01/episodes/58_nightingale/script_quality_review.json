@@ -23,6 +23,7 @@
     "no_meta_editorial_language": "PASS",
     "no_runtime_padding": "PASS",
     "hook_plain_spoken_imagery": "PASS",
-    "hook_clear_human_stakes": "PASS"
+    "hook_clear_human_stakes": "PASS",
+    "narrative_logic_and_mechanism": "PASS"
   }
 }
