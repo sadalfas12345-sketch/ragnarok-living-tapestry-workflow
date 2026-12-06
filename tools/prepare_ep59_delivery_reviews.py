@@ -11,7 +11,8 @@ sys.path.insert(0, str(ROOT))
 from batch_01.delivery_gate import repository_worktree_fingerprint
 
 
-EP = ROOT / "batch_01" / "episodes" / "59_monte_cristo"
+EPISODE = int(sys.argv[1]) if len(sys.argv) > 1 else 59
+EP = next((ROOT / "batch_01" / "episodes").glob(f"{EPISODE:02d}_*"))
 
 
 def sha256(path: Path) -> str:

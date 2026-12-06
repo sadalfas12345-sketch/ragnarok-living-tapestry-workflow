@@ -34,6 +34,14 @@ def inspect_episode(source: dict[str, Any], caption_text: str) -> dict[str, Any]
         count = len(re.findall(rf"\b{re.escape(label)}\b", caption_text, re.IGNORECASE))
         if count > int(policy.get("max_civilization_label_repeats", 1)):
             findings.append({"type": "repeated_civilization_label", "text": label, "message": f"civilization label {label!r} is repeated"})
+    provenance_policy = POLICY.get("provenance", {})
+    if provenance_policy.get("provenance_must_not_repeat", True):
+        provenance_phrases = re.findall(r"\b(?:In|From|According to)\s+(?:the\s+)?[A-Z][A-Za-z'’-]*(?:\s+[A-Z][A-Za-z'’-]*){0,5}", caption_text)
+        if len(provenance_phrases) > 1:
+            findings.append({"type": "repeated_provenance", "text": " | ".join(provenance_phrases), "message": "source or cultural provenance must be stated once, briefly, without a synonymous restatement"})
+    if provenance_policy.get("suppress_redundant_author_or_tradition_labels", True):
+        if re.search(r"\b(?:tradition|novel|myth|legend|folklore)\b", caption_text, re.IGNORECASE) and re.search(r"\b(?:author|novelist|writer|historian)\b", caption_text, re.IGNORECASE):
+            findings.append({"type": "redundant_provenance_role", "text": caption_text, "message": "do not add an author or role label when the work's provenance is already clear"})
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", caption_text) if s.strip()]
     for previous, current in zip(sentences, sentences[1:]):
         if previous.lower() == current.lower():

@@ -456,6 +456,14 @@
   },
   "provenance": {
     "required_after_what_if": true,
+    "hard_gate": true,
+    "max_provenance_sentences": 1,
+    "max_provenance_words": 12,
+    "provenance_must_not_repeat": true,
+    "provenance_must_not_sound_editorial": true,
+    "provenance_must_advance_story": true,
+    "suppress_redundant_author_or_tradition_labels": true,
+    "suppress_role_intro_when_context_already_identifies_entity": true,
     "must_be_derived_from_civilization": true,
     "dedupe_repeated_terms": true,
     "dedupe_terms": [
@@ -464,7 +472,11 @@
       "tradition",
       "folklore",
       "historical account",
-      "epic"
+      "epic",
+      "novel",
+      "literary",
+      "literature",
+      "book"
     ],
     "ordinary_duplicate_words": "review_only",
     "recognized_markers": [
@@ -479,7 +491,11 @@
       "tragedy",
       "century",
       "historical account",
-      "epic"
+      "epic",
+      "novel",
+      "literary",
+      "literature",
+      "book"
     ]
   },
   "rendered_caption_text": {

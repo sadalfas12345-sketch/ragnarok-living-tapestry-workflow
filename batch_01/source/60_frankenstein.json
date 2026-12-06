@@ -1,0 +1,418 @@
+{
+  "schema_version": "living_tapestry_story_v1",
+  "episode_number": 60,
+  "slug": "60_frankenstein",
+  "title": "Frankenstein: The Creature Who Asked to Be Loved",
+  "series": "Living Tapestries — The World’s Great Stories",
+  "genre": "Gothic literary classic",
+  "historical_period": "Traditional setting of the named narrative; avoid unverified precision",
+  "civilization": "Gothic literary classic",
+  "source_integrity": {
+    "primary_source_or_tradition": "Mary Shelley Frankenstein (1818), original literary paraphrase",
+    "classification": "literary_retelling_or_traditional_legend",
+    "narration_style": "Original expressive retelling. Distinguish folklore, legend, literary fiction, and documented history; no invented events presented as verified history.",
+    "translation_policy": "New original paraphrase; do not reproduce copyrighted modern translations",
+    "research_status": "editorial_outline_needs_source_review_before_publication"
+  },
+  "historical_constraints": [
+    "Present this as a literary narrative or folklore, not established historical fact.",
+    "Respect variant traditions and avoid claiming a single definitive telling.",
+    "Avoid anachronistic clothing, materials, architecture and technology."
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "language": "en"
+  },
+  "runtime": {
+    "target_seconds_range": [
+      85,
+      135
+    ],
+    "timing_authority": "derive_from_final_narration_waveform",
+    "no_hardcoded_scene_times": true,
+    "allow_longer_for_natural_delivery": true,
+    "voice_speed_wpm_target": [
+      125,
+      145
+    ]
+  },
+  "image_reference": {
+    "path": "references/style_board.png",
+    "status": "GENERATE_BEFORE_RENDER",
+    "style_board_prompt": "Create one cohesive 3:1 horizontal six-beat visual development frieze for Frankenstein: The Creature Who Asked to Be Loved. Art direction: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters precisely locked: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. Tell a connected emotional progression across six narrative moments with readable facial expression, hands, silhouettes and physical consequences. Each scene is three sequential visual developments on one physical painted surface, museum-quality, accurate material culture, spacious lower 20% caption-safe band, no lines separating panels, no text, no watermarks, no generic fantasy poster, no photoreal actors.",
+    "art_style": "early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver",
+    "palette": "derive from this story’s named art tradition, not other episodes",
+    "character_design_lock": [
+      "Victor Frankenstein adult scientist dark coat",
+      "Creature very tall stitched but human and expressive, not green cartoon",
+      "Elizabeth adult in cream"
+    ],
+    "material_consistency": "all six scenes must appear painted on the same historically and culturally appropriate physical medium",
+    "do_not_reuse_ragnarok_norse_tapestry": true,
+    "character_consistency": []
+  },
+  "audio": {
+    "narrator": "one expressive storyteller with restrained emotional variation; natural human cadence, do not melodramatically shout",
+    "soundtrack_direction": "low cello, winter wind, rain and thunder",
+    "music_licensing": {
+      "commercial_use": true,
+      "attribution_required": false,
+      "allow_attribution_if_explicitly_approved": true,
+      "source_files": "verify current track licensing and retain evidence before production",
+      "track_titles": "unassigned; select licensed tracks during production"
+    },
+    "dialogue": false,
+    "mix": {
+      "duck_music_on_speech": true,
+      "target_lufs": -14,
+      "max_true_peak_db": -1,
+      "music_relative_to_narration_db_start": -18,
+      "check_phone_speaker": true
+    }
+  },
+  "workflow": {
+    "renderer_repo": "https://github.com/sadalfas12345-sketch/ragnarok-living-tapestry-workflow",
+    "manifest_role": "authoritative_story_and_visual_intent",
+    "adapter_required": "read captions directly from scenes[].caption; do not rely on separate audio/Sxx.txt files",
+    "steps": [
+      "validate story JSON and factual claims",
+      "generate one style board first",
+      "generate six seamless horizontal panoramas H01–H06; adapt P01–P06 if existing legacy adapter still expects portrait paths",
+      "generate narration sentence by sentence from caption",
+      "compose one timeline.json from measured narration and explicit pauses",
+      "word-align captions to speech, no overlaps",
+      "render rightward panorama camera moves from the same timeline",
+      "build licensed soundtrack and SFX from same timeline",
+      "run audio-visual QA and deliver MP4, SRT, manifest"
+    ],
+    "outputs": [
+      "final_vertical_1080x1920.mp4",
+      "Captions_final.srt",
+      "timeline.json",
+      "music_sources.json",
+      "QC_report.md",
+      "references/style_board.png"
+    ],
+    "narration_source": "scenes[].caption (opening_hook metadata; do not narrate twice)"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "asset": "assets/P01.png",
+      "caption": "What if you made a living being, then fled the moment it opened its eyes? In Mary Shelley's novel Frankenstein, young scientist Victor Frankenstein assembles a body in secret and brings it to life. Horror overwhelms his triumph.",
+      "intended_emotion": "awe turning to rejection",
+      "emotional_turn": "The scene moves from laboratory tools beside manuscript to Victor retreating through doorway, creating awe turning to rejection.",
+      "visual_evidence": "laboratory tools beside manuscript; then creature opening pale eyes; finally Victor retreating through doorway. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Creature opening pale eyes",
+      "required_visuals": [
+        "laboratory tools beside manuscript",
+        "creature opening pale eyes",
+        "Victor retreating through doorway"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: Frankenstein: The Creature Who Asked to Be Loved. Art tradition: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters must match the style board exactly: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. LEFT scene beat: laboratory tools beside manuscript. CENTER scene beat: creature opening pale eyes. RIGHT scene beat: Victor retreating through doorway. Emotional effect: awe turning to rejection. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "begin close on the intimate human detail, then reveal its consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "mystery_and_hook",
+        "instrumentation": "low cello, winter wind, rain and thunder",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "ambient_place",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.45
+    },
+    {
+      "id": "S02",
+      "asset": "assets/P02.png",
+      "caption": "The creature enters the world alone. It hides beside a cottage, secretly learning language and kindness by watching a family it longs to join.",
+      "intended_emotion": "loneliness and hope",
+      "emotional_turn": "The scene moves from creature sheltering from snow to rough hand reaching toward window light, creating loneliness and hope.",
+      "visual_evidence": "creature sheltering from snow; then watching family share bread; finally rough hand reaching toward window light. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Watching family share bread",
+      "required_visuals": [
+        "creature sheltering from snow",
+        "watching family share bread",
+        "rough hand reaching toward window light"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: Frankenstein: The Creature Who Asked to Be Loved. Art tradition: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters must match the style board exactly: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. LEFT scene beat: creature sheltering from snow. CENTER scene beat: watching family share bread. RIGHT scene beat: rough hand reaching toward window light. Emotional effect: loneliness and hope. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "follow the decision through three connected spaces rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "rising_conflict",
+        "instrumentation": "low cello, winter wind, rain and thunder",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "gesture_detail",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.65
+    },
+    {
+      "id": "S03",
+      "asset": "assets/P03.png",
+      "caption": "When the family sees him, they react with fear and drive him away. Again and again, the creature discovers that he can understand love but cannot persuade others to offer it.",
+      "intended_emotion": "sadness and anger",
+      "emotional_turn": "The scene moves from child noticing stranger to creature alone among trees, creating hurt turning to bitterness.",
+      "visual_evidence": "child noticing stranger; then villagers driving creature away; finally creature alone among trees. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Villagers driving creature away",
+      "required_visuals": [
+        "child noticing stranger",
+        "villagers driving creature away",
+        "creature alone among trees"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: Frankenstein: The Creature Who Asked to Be Loved. Art tradition: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters must match the style board exactly: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. LEFT scene beat: child noticing stranger. CENTER scene beat: villagers driving creature away. RIGHT scene beat: creature alone among trees. Emotional effect: hurt turning to bitterness. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "move from close evidence into the wider consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "moral_decision",
+        "instrumentation": "low cello, winter wind, rain and thunder",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "texture_environment",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.75
+    },
+    {
+      "id": "S04",
+      "asset": "assets/P04.png",
+      "caption": "The creature confronts Victor and demands a companion. Victor begins to make one, then destroys the unfinished work. Their struggle draws innocent people into danger, including Elizabeth, the woman Victor loves.",
+      "intended_emotion": "fury and dread",
+      "emotional_turn": "The scene moves from creature pleading on icy ridge to Elizabeth waiting in dark house, creating fury and dread.",
+      "visual_evidence": "creature pleading on icy ridge; then second form torn apart in workshop; finally Elizabeth waiting in dark house. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Second form torn apart in workshop",
+      "required_visuals": [
+        "creature pleading on icy ridge",
+        "second form torn apart in workshop",
+        "Elizabeth waiting in dark house"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: Frankenstein: The Creature Who Asked to Be Loved. Art tradition: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters must match the style board exactly: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. LEFT scene beat: creature pleading on icy ridge. CENTER scene beat: second form torn apart in workshop. RIGHT scene beat: Elizabeth waiting in dark house. Emotional effect: fury and dread. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "linger on the irreversible action before continuing rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "consequences",
+        "instrumentation": "low cello, winter wind, rain and thunder",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "critical_event",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.8
+    },
+    {
+      "id": "S05",
+      "asset": "assets/P05.png",
+      "caption": "Loss follows loss. Victor pursues the creature across frozen wastes, obsessed with revenge. The being he abandoned becomes the center of the life he has destroyed.",
+      "intended_emotion": "mutual devastation",
+      "emotional_turn": "The scene moves from graves in winter rain to creature standing distant on ridge, creating mutual devastation.",
+      "visual_evidence": "graves in winter rain; then Victor dragging sled through Arctic ice; finally creature standing distant on ridge. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Victor dragging sled through arctic ice",
+      "required_visuals": [
+        "graves in winter rain",
+        "Victor dragging sled through Arctic ice",
+        "creature standing distant on ridge"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: Frankenstein: The Creature Who Asked to Be Loved. Art tradition: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters must match the style board exactly: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. LEFT scene beat: graves in winter rain. CENTER scene beat: Victor dragging sled through Arctic ice. RIGHT scene beat: creature standing distant on ridge. Emotional effect: mutual devastation. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "hold the emotional turning point at the central section then move rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "climax",
+        "instrumentation": "low cello, winter wind, rain and thunder",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "dramatic_hit",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.05
+    },
+    {
+      "id": "S06",
+      "asset": "assets/P06.png",
+      "caption": "After Victor dies, the creature grieves over his body. The story ends with two ruined lives, one creator and one creation, and a terrible question: what responsibility begins when we make something capable of suffering?",
+      "intended_emotion": "remorse and moral unease",
+      "emotional_turn": "The scene moves from Victor still beneath sheet to lone silhouette disappearing into polar fog, creating remorse and moral unease.",
+      "visual_evidence": "Victor still beneath sheet; then creature bowing at bedside; finally lone silhouette disappearing into polar fog. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Creature bowing at bedside",
+      "required_visuals": [
+        "Victor still beneath sheet",
+        "creature bowing at bedside",
+        "lone silhouette disappearing into polar fog"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: Frankenstein: The Creature Who Asked to Be Loved. Art tradition: early 19th-century European Romantic oil painting, glacial blue, laboratory umber, lightning silver. Characters must match the style board exactly: Victor Frankenstein adult scientist dark coat; Creature very tall stitched but human and expressive, not a green caricature; no cartoon, no plastic faces, no toy-like characters; Elizabeth adult in cream. LEFT scene beat: Victor still beneath sheet. CENTER scene beat: creature bowing at bedside. RIGHT scene beat: lone silhouette disappearing into polar fog. Emotional effect: remorse and moral unease. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "pull through the final human detail to a wide closing tableau; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "resolution",
+        "instrumentation": "low cello, winter wind, rain and thunder",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "fade_to_atmosphere",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.5
+    }
+  ],
+  "opening_hook": "What if you made a living being, then fled the moment it opened its eyes?",
+  "entity_resolution_review": {
+    "status": "PASS",
+    "reviewer": "Codex entity-resolution gate",
+    "entities": [
+      {
+        "name": "Mary Shelley's Frankenstein",
+        "status": "PASS",
+        "is_proper_name": false,
+        "entity_type": "title",
+        "decision": "recognized title and possessive author reference"
+      },
+      {
+        "name": "Mary Shelley",
+        "status": "PASS",
+        "is_proper_name": false,
+        "entity_type": "author provenance",
+        "aliases": [
+          "Mary Shelley's",
+          "Shelley"
+        ],
+        "decision": "author is already identified by the work title; do not insert a redundant role label"
+      },
+      {
+        "name": "Victor Frankenstein",
+        "status": "PASS",
+        "is_proper_name": true,
+        "entity_type": "character",
+        "aliases": [
+          "Victor",
+          "Victor's"
+        ],
+        "intro": "a young scientist"
+      },
+      {
+        "name": "After Victor",
+        "status": "PASS",
+        "is_proper_name": false,
+        "entity_type": "sentence-initial phrase",
+        "decision": "not an entity"
+      },
+      {
+        "name": "Horror",
+        "status": "PASS",
+        "is_proper_name": false,
+        "entity_type": "sentence-initial common noun",
+        "decision": "not an entity"
+      },
+      {
+        "name": "Again",
+        "status": "PASS",
+        "is_proper_name": false,
+        "entity_type": "sentence-initial adverb",
+        "decision": "not an entity"
+      },
+      {
+        "name": "Elizabeth",
+        "status": "PASS",
+        "is_proper_name": true,
+        "entity_type": "character",
+        "aliases": [
+          "Elizabeth"
+        ],
+        "intro": "the woman Victor loves"
+      },
+      {
+        "name": "Loss",
+        "status": "PASS",
+        "is_proper_name": false,
+        "entity_type": "sentence-initial common noun",
+        "decision": "not an entity"
+      }
+    ],
+    "name_spelling": "PASS",
+    "character_intros": "PASS"
+  },
+  "script_quality_review": {
+    "reviewer": "Codex",
+    "status": "PASS",
+    "script_sha256": "a5ecf5d05af4da546610d2767af499e36e5bc00685c16128529d4b630abcfb7a",
+    "source": "Batch 2 Drive-authoritative package with minimal clarity and name-introduction corrections",
+    "hook_review": {
+      "reviewed_text": "What if you made a living being, then fled the moment it opened its eyes? In Mary Shelley's novel Frankenstein, young scientist Victor Frankenstein assembles a body in secret and brings it to life. Horror overwhelms his triumph.",
+      "reason": "The opening creates an immediate moral shock and names the story and creator without revealing the ending."
+    },
+    "checks": {
+      "what_if_opening": "PASS",
+      "hook_natural_spoken_language": "PASS",
+      "hook_emotional_stakes_clear": "PASS",
+      "hook_grounded_in_scene": "PASS",
+      "no_confusing_spatial_metaphor": "PASS",
+      "source_provenance": "PASS",
+      "causal_sequence": "PASS",
+      "referents_clear": "PASS",
+      "dynamic_name_scan_and_first_use_intros": "PASS",
+      "folklore_variant_attributed": "PASS",
+      "historical_claims_distinguished_from_legend": "PASS",
+      "scene_visuals_match_action": "PASS",
+      "no_repeated_exposition": "PASS",
+      "no_meta_editorial_language": "PASS",
+      "no_runtime_padding": "PASS",
+      "hook_plain_spoken_imagery": "PASS",
+      "hook_clear_human_stakes": "PASS",
+      "narrative_logic_and_mechanism": "PASS"
+    }
+  }
+}

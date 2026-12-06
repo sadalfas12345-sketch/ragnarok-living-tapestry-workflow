@@ -676,6 +676,7 @@ def effective_scene_caption(spec: dict[str, Any], scene_index: int, caption: str
             marker in existing_context for marker in provenance_markers
         )
         or bool(re.search(r"\b(?:in|from|during)\s+(?:the\s+)?(?:[a-z]+\s+of\s+)?(?:\d{3,4}|[a-z]+-century)\b", existing_context))
+        or bool(re.match(r"^(?:in|from|according to)\b", existing_context))
         or bool(re.search(r"\b(?:in|from|according to)\s+(?:the\s+)?(?:[a-z]+\s+){0,3}(?:myth|mythic|legend|folklore|folktale|tradition)\b", existing_context))
         or bool(re.search(r"\b(?:in|from|according to)\s+(?:an?\s+)?(?:[a-z]+\s+){0,3}(?:story|tale|legend|myth)\b", existing_context))
     )
