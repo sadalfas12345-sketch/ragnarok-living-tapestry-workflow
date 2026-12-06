@@ -852,6 +852,13 @@
     "email_handoff_report": "distribution_notification.json",
     "email_handoff_recipient": "indraxulix@gmail.com"
   },
+  "tiktok_caption": {
+    "hard_gate": true,
+    "min_characters": 250,
+    "max_characters": 300,
+    "must_begin_with": "What if",
+    "must_be_story_specific": true
+  },
   "multi_agent_review": {
     "enabled": true,
     "hard_gate": true,
