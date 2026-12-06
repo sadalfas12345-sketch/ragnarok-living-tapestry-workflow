@@ -1141,7 +1141,12 @@ def render_video(spec: dict[str, Any], epdir: Path) -> Path:
             # narration remain unchanged; only the three camera anchors are
             # compressed proportionally, preserving chronological order.
             raw_span = focus_points[-1] - focus_points[0]
-            allowed_span = MAX_HORIZONTAL_TRAVEL_RATE * (end - start)
+            # Keep the same perceptual scroll rate across scenes.  The global
+            # policy is an upper bound; the lower production target prevents
+            # longer scenes from taking the full raw panorama span while short
+            # scenes are compressed, which made episode pacing visibly uneven.
+            target_rate = min(MAX_HORIZONTAL_TRAVEL_RATE, 0.045)
+            allowed_span = target_rate * (end - start)
             if raw_span > allowed_span:
                 scale = allowed_span / raw_span
                 focus_points = [

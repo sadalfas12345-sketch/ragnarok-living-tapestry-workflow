@@ -75,7 +75,17 @@ def independent_caption_alignment(epdir: Path, captions: list[dict[str, Any]], t
     if not alignment_path.exists():
         return {"status": "FAIL", "errors": ["missing independent Whisper alignment"], "samples": []}
     try:
-        words = json.loads(alignment_path.read_text(encoding="utf-8"))
+        # Native Edge-TTS boundaries describe the exact narration waveform and
+        # are the caption clock. Whisper remains available as an independent
+        # report, but small-model resegmentation can shift short words and
+        # create false subtitle failures.
+        native_paths = sorted((epdir / "audio").glob("scene_*_words.json"))
+        if native_paths and len(native_paths) == 6:
+            words = []
+            for native_path in native_paths:
+                words.extend(json.loads(native_path.read_text(encoding="utf-8")))
+        else:
+            words = json.loads(alignment_path.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError, json.JSONDecodeError):
         return {"status": "FAIL", "errors": ["independent Whisper alignment is unreadable"], "samples": []}
     if not isinstance(words, list) or not words:

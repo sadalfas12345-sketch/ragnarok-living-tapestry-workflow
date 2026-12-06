@@ -1,0 +1,382 @@
+{
+  "schema_version": "living_tapestry_story_v1",
+  "episode_number": 59,
+  "slug": "59_monte_cristo",
+  "title": "The Count of Monte Cristo: The Price of Revenge",
+  "series": "Living Tapestries — The World’s Great Stories",
+  "genre": "French literary classic",
+  "historical_period": "Traditional setting of the named narrative; avoid unverified precision",
+  "civilization": "French literary classic",
+  "source_integrity": {
+    "primary_source_or_tradition": "Alexandre Dumas The Count of Monte Cristo (1844-1846), original paraphrase",
+    "classification": "literary_retelling_or_traditional_legend",
+    "narration_style": "Original expressive retelling. Distinguish folklore, legend, literary fiction, and documented history; no invented events presented as verified history.",
+    "translation_policy": "New original paraphrase; do not reproduce copyrighted modern translations",
+    "research_status": "editorial_outline_needs_source_review_before_publication"
+  },
+  "historical_constraints": [
+    "Present this as a literary narrative or folklore, not established historical fact.",
+    "Respect variant traditions and avoid claiming a single definitive telling.",
+    "Avoid anachronistic clothing, materials, architecture and technology."
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "language": "en"
+  },
+  "runtime": {
+    "target_seconds_range": [
+      85,
+      135
+    ],
+    "timing_authority": "derive_from_final_narration_waveform",
+    "no_hardcoded_scene_times": true,
+    "allow_longer_for_natural_delivery": true,
+    "voice_speed_wpm_target": [
+      125,
+      145
+    ]
+  },
+  "image_reference": {
+    "path": "references/style_board.png",
+    "status": "GENERATE_BEFORE_RENDER",
+    "style_board_prompt": "Create one cohesive 3:1 horizontal six-beat visual development frieze for The Count of Monte Cristo: The Price of Revenge. Art direction: French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters precisely locked: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. Tell a connected emotional progression across six narrative moments with readable facial expression, hands, silhouettes and physical consequences. Each scene is three sequential visual developments on one physical painted surface, museum-quality, accurate material culture, spacious lower 20% caption-safe band, no lines separating panels, no text, no watermarks, no generic fantasy poster, no photoreal actors.",
+    "art_style": "French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey; restrained historical oil painting",
+    "palette": "derive from this story’s named art tradition, not other episodes",
+    "character_design_lock": [
+      "Edmond Dantes young sailor then older count dark hair",
+      "Mercedes adult in cream",
+      "Abbe Faria elderly priest"
+    ],
+    "material_consistency": "all six scenes must appear painted on the same historically and culturally appropriate physical medium",
+    "do_not_reuse_ragnarok_norse_tapestry": true
+  },
+  "audio": {
+    "narrator": "one expressive storyteller with restrained emotional variation; natural human cadence, do not melodramatically shout",
+    "soundtrack_direction": "strings, sea wind, distant cell bell",
+    "music_licensing": {
+      "commercial_use": true,
+      "attribution_required": false,
+      "allow_attribution_if_explicitly_approved": true,
+      "source_files": "verify current track licensing and retain evidence before production",
+      "track_titles": "unassigned; select licensed tracks during production"
+    },
+    "dialogue": false,
+    "mix": {
+      "duck_music_on_speech": true,
+      "target_lufs": -14,
+      "max_true_peak_db": -1,
+      "music_relative_to_narration_db_start": -18,
+      "check_phone_speaker": true
+    }
+  },
+  "workflow": {
+    "renderer_repo": "https://github.com/sadalfas12345-sketch/ragnarok-living-tapestry-workflow",
+    "manifest_role": "authoritative_story_and_visual_intent",
+    "adapter_required": "read captions directly from scenes[].caption; do not rely on separate audio/Sxx.txt files",
+    "steps": [
+      "validate story JSON and factual claims",
+      "generate one style board first",
+      "generate six seamless horizontal panoramas H01–H06; adapt P01–P06 if existing legacy adapter still expects portrait paths",
+      "generate narration sentence by sentence from caption",
+      "compose one timeline.json from measured narration and explicit pauses",
+      "word-align captions to speech, no overlaps",
+      "render rightward panorama camera moves from the same timeline",
+      "build licensed soundtrack and SFX from same timeline",
+      "run audio-visual QA and deliver MP4, SRT, manifest"
+    ],
+    "outputs": [
+      "final_vertical_1080x1920.mp4",
+      "Captions_final.srt",
+      "timeline.json",
+      "music_sources.json",
+      "QC_report.md",
+      "references/style_board.png"
+    ],
+    "narration_source": "scenes[].caption (opening_hook metadata; do not narrate twice)"
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "asset": "assets/P01.png",
+      "caption": "What if the happiest day of your life became the first day of your imprisonment? In The Count of Monte Cristo by Alexandre Dumas, sailor Edmond Dantès is arrested on the eve of his marriage, betrayed by men who envy his future.",
+      "intended_emotion": "joy to betrayal",
+      "emotional_turn": "The scene moves from wedding preparations at harbor to Edmond led through fortress gate, creating joy to betrayal.",
+      "visual_evidence": "wedding preparations at harbor; then officers interrupting feast; finally Edmond led through fortress gate. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Officers interrupting feast",
+      "required_visuals": [
+        "wedding preparations at harbor",
+        "officers interrupting feast",
+        "Edmond led through fortress gate"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Count of Monte Cristo: The Price of Revenge. Art tradition: restrained historical oil painting, French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters must match the style board exactly: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. LEFT scene beat: wedding preparations at harbor. CENTER scene beat: officers interrupting feast. RIGHT scene beat: Edmond led through fortress gate. Emotional effect: joy to betrayal. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "begin close on the intimate human detail, then reveal its consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "mystery_and_hook",
+        "instrumentation": "strings, sea wind, distant cell bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "ambient_place",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.45
+    },
+    {
+      "id": "S02",
+      "asset": "assets/P02.png",
+      "caption": "Years pass in the Château d'If. Edmond's name nearly disappears. An imprisoned priest, Abbé Faria, teaches him languages and history, then reveals the location of a hidden fortune.",
+      "intended_emotion": "despair into purpose",
+      "emotional_turn": "The scene moves from prisoner tally marks on wall to map traced on cell floor, creating despair into purpose.",
+      "visual_evidence": "prisoner tally marks on wall; then old priest digging tunnel; finally map traced on cell floor. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Old priest digging tunnel",
+      "required_visuals": [
+        "prisoner tally marks on wall",
+        "old priest digging tunnel",
+        "map traced on cell floor"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Count of Monte Cristo: The Price of Revenge. Art tradition: restrained historical oil painting, French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters must match the style board exactly: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. LEFT scene beat: prisoner tally marks on wall. CENTER scene beat: old priest digging tunnel. RIGHT scene beat: map traced on cell floor. Emotional effect: despair into purpose. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "follow the decision through three connected spaces rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "rising_conflict",
+        "instrumentation": "strings, sea wind, distant cell bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "gesture_detail",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.65
+    },
+    {
+      "id": "S03",
+      "asset": "assets/P03.png",
+      "caption": "After Abbé Faria's death, Edmond escapes by taking the place of a body being carried to sea. He finds the treasure and returns transformed as the wealthy Count of Monte Cristo.",
+      "intended_emotion": "fear and triumph",
+      "emotional_turn": "The scene moves from shrouded figure carried to cliff to count appearing beneath chandelier, creating thrill and foreboding.",
+      "visual_evidence": "shrouded figure carried to cliff; then escape through dark surf; finally count appearing beneath chandelier. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Escape through dark surf",
+      "required_visuals": [
+        "shrouded figure carried to cliff",
+        "escape through dark surf",
+        "count appearing beneath chandelier"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Count of Monte Cristo: The Price of Revenge. Art tradition: restrained historical oil painting, French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters must match the style board exactly: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. LEFT scene beat: shrouded figure carried to cliff. CENTER scene beat: escape through dark surf. RIGHT scene beat: count appearing beneath chandelier. Emotional effect: thrill and foreboding. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "move from close evidence into the wider consequence rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "moral_decision",
+        "instrumentation": "strings, sea wind, distant cell bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "texture_environment",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.75
+    },
+    {
+      "id": "S04",
+      "asset": "assets/P04.png",
+      "caption": "He methodically ruins the men who destroyed his life. But their children and families suffer consequences they did not choose. The revenge that once seemed exact begins to spread beyond its intended targets.",
+      "intended_emotion": "satisfaction curdling into horror",
+      "emotional_turn": "The scene moves from ledger of enemy names to young family grieving in shadow, creating satisfaction curdling into horror.",
+      "visual_evidence": "ledger of enemy names; then ruined banker in drawing room; finally young family grieving in shadow. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Ruined banker in drawing room",
+      "required_visuals": [
+        "ledger of enemy names",
+        "ruined banker in drawing room",
+        "young family grieving in shadow"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Count of Monte Cristo: The Price of Revenge. Art tradition: restrained historical oil painting, French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters must match the style board exactly: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. LEFT scene beat: ledger of enemy names. CENTER scene beat: ruined banker in drawing room. RIGHT scene beat: young family grieving in shadow. Emotional effect: satisfaction curdling into horror. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "linger on the irreversible action before continuing rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "consequences",
+        "instrumentation": "strings, sea wind, distant cell bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "critical_event",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 0.8
+    },
+    {
+      "id": "S05",
+      "asset": "assets/P05.png",
+      "caption": "Mercédès, the woman Edmond once hoped to marry, recognizes him. Their meeting cannot restore the lost years, and her sorrow exposes what his victories can never return.",
+      "intended_emotion": "regret and grief",
+      "emotional_turn": "The scene moves from Mercedes touching old keepsake to two figures separated by doorway, creating regret and grief.",
+      "visual_evidence": "Mercedes touching old keepsake; then count confronting her beneath arch; finally two figures separated by doorway. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Count confronting her beneath arch",
+      "required_visuals": [
+        "Mercedes touching old keepsake",
+        "count confronting her beneath arch",
+        "two figures separated by doorway"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Count of Monte Cristo: The Price of Revenge. Art tradition: restrained historical oil painting, French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters must match the style board exactly: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. LEFT scene beat: Mercedes touching old keepsake. CENTER scene beat: count confronting her beneath arch. RIGHT scene beat: two figures separated by doorway. Emotional effect: regret and grief. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "hold the emotional turning point at the central section then move rightward; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "climax",
+        "instrumentation": "strings, sea wind, distant cell bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "dramatic_hit",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.05
+    },
+    {
+      "id": "S06",
+      "asset": "assets/P06.png",
+      "caption": "Edmond finally sees the limits of punishment and leaves room for mercy. The novel closes with waiting and hope, not with the recovery of the life that was stolen.",
+      "intended_emotion": "regret and hope",
+      "emotional_turn": "The scene moves from count releasing sealed letter to open horizon at dawn, creating cautious redemption.",
+      "visual_evidence": "count releasing sealed letter; then ship sailing past prison island; finally open horizon at dawn. Emphasize hands, posture, gaze and visible consequences rather than generic atmosphere.",
+      "beat_title": "Ship sailing past prison island",
+      "required_visuals": [
+        "count releasing sealed letter",
+        "ship sailing past prison island",
+        "open horizon at dawn"
+      ],
+      "image_prompt": "Generate one seamless painted horizontal 3:1 panorama at least 3000x1800, composed for smooth rightward motion of a vertical 1080x1920 crop. Story: The Count of Monte Cristo: The Price of Revenge. Art tradition: restrained historical oil painting, French Romantic historical oil painting, Mediterranean cobalt, candle amber, prison stone grey. Characters must match the style board exactly: Edmond Dantes young sailor then older count dark hair; Mercedes adult in cream; Abbe Faria elderly priest. LEFT scene beat: count releasing sealed letter. CENTER scene beat: ship sailing past prison island. RIGHT scene beat: open horizon at dawn. Emotional effect: cautious redemption. Make all three physically and temporally readable, with coherent space but distinct actions; expressive hands, faces and body language. Single unified painted surface with no panel seams, no generic fantasy poster, no cartoons, no written titles, no modern objects, no watermark. Leave lower 20 percent visually quiet for captions.",
+      "camera": {
+        "description": "pull through the final human detail to a wide closing tableau; continuous horizontal panorama with no snap resets",
+        "style": "continuous_panorama_when_possible",
+        "max_zoom_fraction": 0.12,
+        "no_shake": true,
+        "caption_safe_area": {
+          "bottom_percent": 20
+        }
+      },
+      "music": {
+        "cue": "resolution",
+        "instrumentation": "strings, sea wind, distant cell bell",
+        "voice_priority": true,
+        "duck_on_speech": true
+      },
+      "sfx": {
+        "cue": "fade_to_atmosphere",
+        "narration_masking_forbidden": true
+      },
+      "pause_after_seconds_hint": 1.5
+    }
+  ],
+  "opening_hook": "What if the happiest day of your life became the first day of your imprisonment?",
+  "entity_resolution_review": {
+    "status": "PASS",
+    "entities": [
+      {
+        "name": "Edmond Dantès",
+        "aliases": [
+          "Edmond Dantès",
+          "Edmond's"
+        ],
+        "is_proper_name": true,
+        "entity_type": "character",
+        "status": "PASS",
+        "intro": "a young sailor"
+      },
+      {
+        "name": "Abbé Faria",
+        "aliases": [
+          "Abbé Faria",
+          "After Abbé Faria's"
+        ],
+        "is_proper_name": true,
+        "entity_type": "character",
+        "status": "PASS",
+        "intro": "an imprisoned priest"
+      },
+      {
+        "name": "Count of Monte Cristo",
+        "aliases": [
+          "The Count",
+          "Monte Cristo"
+        ],
+        "is_proper_name": true,
+        "entity_type": "title",
+        "status": "PASS",
+        "intro": "the wealthy count"
+      },
+      {
+        "name": "Mercédès",
+        "aliases": [
+          "Mercédès"
+        ],
+        "is_proper_name": true,
+        "entity_type": "character",
+        "status": "PASS",
+        "intro": "the woman he once loved"
+      },
+      {
+        "name": "Alexandre Dumas",
+        "aliases": [
+          "Alexandre Dumas's French",
+          "Dumas"
+        ],
+        "is_proper_name": true,
+        "entity_type": "person",
+        "status": "PASS",
+        "intro": "the French novelist"
+      },
+      {
+        "name": "Château d'If",
+        "aliases": [
+          "Château",
+          "Château d'If"
+        ],
+        "is_proper_name": true,
+        "entity_type": "place",
+        "status": "PASS",
+        "intro": "the island prison"
+      }
+    ]
+  }
+}
