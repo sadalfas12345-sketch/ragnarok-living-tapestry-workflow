@@ -847,7 +847,10 @@
       "overall_gate_compliance_agent"
     ],
     "require_camera_pacing_review": true,
-    "require_overall_gate_compliance_review": true
+    "require_overall_gate_compliance_review": true,
+    "require_email_handoff": true,
+    "email_handoff_report": "distribution_notification.json",
+    "email_handoff_recipient": "indraxulix@gmail.com"
   },
   "multi_agent_review": {
     "enabled": true,

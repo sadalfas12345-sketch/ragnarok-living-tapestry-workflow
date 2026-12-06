@@ -24,7 +24,7 @@ def sha256(path: Path) -> str:
 
 def repository_worktree_fingerprint(repo_root: Path) -> str:
     """Hash the reviewed production state, excluding reports written by reviewers."""
-    generated_reports = {"camera_pacing_review.json", "gate_compliance_review.json", "delivery_manifest.json"}
+    generated_reports = {"camera_pacing_review.json", "gate_compliance_review.json", "delivery_manifest.json", "distribution_notification.json"}
     status = subprocess.run(
         ["git", "-C", str(repo_root), "status", "--porcelain=v1", "--untracked-files=all"],
         check=True, capture_output=True, text=True,
@@ -40,6 +40,7 @@ def repository_worktree_fingerprint(repo_root: Path) -> str:
             ":(exclude,glob)**/camera_pacing_review.json",
             ":(exclude,glob)**/gate_compliance_review.json",
             ":(exclude,glob)**/delivery_manifest.json",
+            ":(exclude,glob)**/distribution_notification.json",
         ],
         check=True, capture_output=True,
     ).stdout
@@ -71,11 +72,16 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
     lifecycle_path = epdir / "lifecycle_status.json"
     camera_review_path = epdir / str(POLICY.get("camera_pacing_review", {}).get("report_file", "camera_pacing_review.json"))
     compliance_review_path = epdir / str(POLICY.get("overall_gate_compliance_review", {}).get("report_file", "gate_compliance_review.json"))
+    delivery_policy = POLICY.get("delivery_integrity", {})
+    notification_path = epdir / str(delivery_policy.get("email_handoff_report", "distribution_notification.json"))
     source_path = epdir / "source.json"
     timeline_path = epdir / "timeline.json"
     errors: list[str] = []
 
-    for path in (video, srt, qa_path, visual_path, lifecycle_path, source_path, timeline_path, camera_review_path, compliance_review_path):
+    required_paths = (video, srt, qa_path, visual_path, lifecycle_path, source_path, timeline_path, camera_review_path, compliance_review_path)
+    if delivery_policy.get("require_email_handoff", True):
+        required_paths = required_paths + (notification_path,)
+    for path in required_paths:
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"missing delivery artifact: {path.name}")
 
@@ -97,6 +103,7 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
     lifecycle = read_json(lifecycle_path, "lifecycle status")
     camera_review = read_json(camera_review_path, "camera pacing agent review")
     compliance_review = read_json(compliance_review_path, "overall gate-compliance agent review")
+    notification = read_json(notification_path, "email distribution notification") if delivery_policy.get("require_email_handoff", True) else {}
     source = read_json(source_path, "episode source")
     timeline = read_json(timeline_path, "episode timeline")
     local_hash = sha256(video) if video.exists() else None
@@ -201,6 +208,15 @@ def validate(epdir: Path, drive_url: str | None = None, drive_name: str | None =
     required_drive_access = "ANYONE_WITH_LINK"
     if drive_access != required_drive_access:
         errors.append(f"Drive link access must be explicitly verified as {required_drive_access}")
+    if delivery_policy.get("require_email_handoff", True):
+        if notification.get("status") != "SENT":
+            errors.append("email distribution notification is not marked SENT")
+        if notification.get("recipient") != delivery_policy.get("email_handoff_recipient", "indraxulix@gmail.com"):
+            errors.append("email distribution notification recipient is incorrect")
+        if notification.get("drive_url") != drive_url:
+            errors.append("email distribution notification does not contain the verified Drive URL")
+        if not str(notification.get("message_id", "")).strip():
+            errors.append("email distribution notification is missing the sent message ID")
 
     manifest = {
         "status": "PASS" if not errors else "FAIL",
